@@ -9,7 +9,6 @@ import (
 
 	"github.com/google/uuid"
 	"gorm.io/driver/postgres"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
@@ -19,7 +18,7 @@ import (
 func TestInboundMoveRestoreRequiresCompletedHistory(t *testing.T) {
 	open := func(name string) (*gorm.DB, string) {
 		path := filepath.Join(t.TempDir(), name)
-		db, err := gorm.Open(sqlite.Open(path))
+		db, err := gorm.Open(openSQLiteDialector(path))
 		if err != nil {
 			t.Fatal(err)
 		}

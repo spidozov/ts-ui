@@ -4078,6 +4078,11 @@ func BackupSQLite(dstPath string) (err error) {
 	return backupSQLiteConn(ctx, sourceConn, dstPath)
 }
 
+// SQLiteDialector returns a GORM dialector using the panel's SQLite driver.
+func SQLiteDialector(dsn string) gorm.Dialector {
+	return openSQLiteDialector(dsn)
+}
+
 // ReadSQLiteInboundsAndSettings reads a panel database file that is not the live one,
 // so a restore can be judged before it replaces anything.
 func ReadSQLiteInboundsAndSettings(dbPath string) ([]*model.Inbound, []model.Setting, error) {

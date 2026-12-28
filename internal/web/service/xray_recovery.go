@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mattn/go-sqlite3"
 	"gorm.io/gorm"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database"
@@ -277,8 +276,8 @@ func retryableXrayRecoveryDBError(err error) bool {
 	if op, ok := errors.AsType[*net.OpError](err); ok && op != nil {
 		return true
 	}
-	if sqliteErr, ok := errors.AsType[sqlite3.Error](err); ok {
-		return sqliteErr.Code == sqlite3.ErrBusy || sqliteErr.Code == sqlite3.ErrLocked || sqliteErr.Code == sqlite3.ErrInterrupt
+	if database.IsSQLiteRetryable(err) {
+		return true
 	}
 	if pgErr, ok := errors.AsType[interface {
 		error

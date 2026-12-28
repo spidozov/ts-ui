@@ -79,6 +79,41 @@ func openSQLiteDB(dsn string) (*sql.DB, error) {
 	return sql.Open(nocgoSQLiteDriverName, dsn)
 }
 
+// IsSQLiteConstraint reports a constraint error from the panel's SQLite driver.
+func IsSQLiteConstraint(err error) bool {
+	return sqlitePrimaryCode(err) == moderncLib.SQLITE_CONSTRAINT
+}
+
+// IsSQLiteUniqueConstraint reports a SQLite UNIQUE constraint error.
+func IsSQLiteUniqueConstraint(err error) bool {
+	var target *moderncsqlite.Error
+	return errors.As(err, &target) && target.Code() == moderncLib.SQLITE_CONSTRAINT_UNIQUE
+}
+
+// IsSQLiteRetryable reports a SQLite lock or interruption that can be retried.
+func IsSQLiteRetryable(err error) bool {
+	switch sqlitePrimaryCode(err) {
+	case moderncLib.SQLITE_BUSY, moderncLib.SQLITE_LOCKED, moderncLib.SQLITE_INTERRUPT:
+		return true
+	default:
+		return false
+	}
+}
+
+func sqlitePrimaryCode(err error) int {
+	var target *moderncsqlite.Error
+	if errors.As(err, &target) {
+		return target.Code() & 0xff // SQLite stores the primary code in the low byte.
+	}
+	return 0
+}
+
+// SetSQLiteVariableLimit sets the maximum number of bind variables on conn.
+func SetSQLiteVariableLimit(conn *sql.Conn, limit int) error {
+	_, err := moderncsqlite.Limit(conn, moderncLib.SQLITE_LIMIT_VARIABLE_NUMBER, limit)
+	return err
+}
+
 func translateSQLiteDSN(dsn string) string {
 	path, rawQuery, found := strings.Cut(dsn, "?")
 	if !found || rawQuery == "" {

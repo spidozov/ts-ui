@@ -18,7 +18,6 @@ import (
 	"unicode"
 
 	"github.com/google/uuid"
-	"github.com/mattn/go-sqlite3"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database"
 	"github.com/mhsanaei/3x-ui/v3/internal/database/inboundmove"
@@ -461,9 +460,8 @@ func isTunnelCreateProtocol(protocol model.Protocol) bool {
 }
 
 func isCreateBatchConstraint(err error) bool {
-	var sqliteErr sqlite3.Error
 	var postgresErr interface{ SQLState() string }
-	return (errors.As(err, &sqliteErr) && sqliteErr.Code == sqlite3.ErrConstraint) ||
+	return database.IsSQLiteConstraint(err) ||
 		(errors.As(err, &postgresErr) && (strings.HasPrefix(postgresErr.SQLState(), "23") || postgresErr.SQLState() == "P0001"))
 }
 

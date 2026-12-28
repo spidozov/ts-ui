@@ -10,7 +10,6 @@ import (
 	"strings"
 	"testing"
 
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
@@ -35,7 +34,7 @@ func TestDumpAndRestoreSQLiteHandlesNulBytesAndPreservesFollowingRows(t *testing
 	dumpPath := filepath.Join(dir, "out.dump")
 	dstPath := filepath.Join(dir, "rebuilt.db")
 
-	src, err := gorm.Open(sqlite.Open(srcPath), &gorm.Config{Logger: logger.Discard})
+	src, err := gorm.Open(openSQLiteDialector(srcPath), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatalf("open src: %v", err)
 	}
@@ -71,7 +70,7 @@ func TestDumpAndRestoreSQLiteHandlesNulBytesAndPreservesFollowingRows(t *testing
 		t.Fatalf("RestoreSQLite: %v", err)
 	}
 
-	dst, err := gorm.Open(sqlite.Open(dstPath), &gorm.Config{Logger: logger.Discard})
+	dst, err := gorm.Open(openSQLiteDialector(dstPath), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatalf("open dst: %v", err)
 	}
@@ -100,7 +99,7 @@ func TestDumpAndRestoreSQLiteHandlesNulBytesAndPreservesFollowingRows(t *testing
 func TestDumpAndRestoreSQLitePreservesStorageClassesAndValues(t *testing.T) {
 	dir := t.TempDir()
 	srcPath, dumpPath, dstPath := filepath.Join(dir, "src.db"), filepath.Join(dir, "out.dump"), filepath.Join(dir, "restored.db")
-	src, err := sql.Open("sqlite3", srcPath)
+	src, err := openSQLiteDB(srcPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +134,7 @@ func TestDumpAndRestoreSQLitePreservesStorageClassesAndValues(t *testing.T) {
 	if err := RestoreSQLite(dumpPath, dstPath); err != nil {
 		t.Fatal(err)
 	}
-	dst, err := sql.Open("sqlite3", dstPath)
+	dst, err := openSQLiteDB(dstPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,7 +182,7 @@ func TestRestoreSQLiteRejectsRawNulScriptWithoutPartialPublish(t *testing.T) {
 }
 
 func TestSQLiteTableExistsDistinguishesMissingFromQueryError(t *testing.T) {
-	db, err := sql.Open("sqlite3", ":memory:")
+	db, err := openSQLiteDB(":memory:")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mattn/go-sqlite3"
 	"gorm.io/gorm"
 
 	"github.com/mhsanaei/3x-ui/v3/internal/database"
@@ -35,10 +34,7 @@ func lowerSQLVariableLimit(t *testing.T, db *gorm.DB) {
 		if conns[i], err = pool.Conn(t.Context()); err != nil {
 			t.Fatal(err)
 		}
-		if err := conns[i].Raw(func(raw any) error {
-			raw.(*sqlite3.SQLiteConn).SetLimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, testSQLVariableLimit)
-			return nil
-		}); err != nil {
+		if err := database.SetSQLiteVariableLimit(conns[i], testSQLVariableLimit); err != nil {
 			t.Fatal(err)
 		}
 	}

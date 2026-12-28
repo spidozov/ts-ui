@@ -9,7 +9,6 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 
 	"gorm.io/driver/postgres"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
@@ -63,7 +62,7 @@ func TestClientHwidSchemaPostgres(t *testing.T) {
 }
 
 func TestClientHwidBanMigrationPreservesDevices(t *testing.T) {
-	db, err := gorm.Open(sqlite.Open(filepath.Join(t.TempDir(), "legacy.db")), &gorm.Config{Logger: logger.Discard})
+	db, err := gorm.Open(openSQLiteDialector(filepath.Join(t.TempDir(), "legacy.db")), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatal(err)
 	}

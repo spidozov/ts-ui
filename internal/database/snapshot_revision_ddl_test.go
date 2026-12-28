@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"gorm.io/driver/postgres"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
@@ -19,7 +18,7 @@ import (
 
 func snapshotRevisionDDLDB(t testing.TB, dialect string) (*gorm.DB, func() *gorm.DB) {
 	t.Helper()
-	driver := sqlite.Open(filepath.Join(t.TempDir(), "ddl.db"))
+	driver := openSQLiteDialector(filepath.Join(t.TempDir(), "ddl.db"))
 	if dialect == DialectPostgres {
 		dsn := os.Getenv("XUI_TEST_PG_DSN")
 		if dsn == "" {

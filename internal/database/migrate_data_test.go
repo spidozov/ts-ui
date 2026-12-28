@@ -234,7 +234,7 @@ func TestMigrateData_FailedCopyLeavesDestinationUntouched(t *testing.T) {
 
 func openCopyTestDB(t *testing.T, path string) *gorm.DB {
 	t.Helper()
-	db, err := gorm.Open(sqlite.Open(path), &gorm.Config{Logger: logger.Discard})
+	db, err := gorm.Open(openSQLiteDialector(path), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatal(err)
 	}

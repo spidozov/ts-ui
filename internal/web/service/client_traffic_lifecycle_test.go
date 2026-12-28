@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/mattn/go-sqlite3"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
@@ -221,9 +220,8 @@ func TestUpdateClientStatPreservesLifecycleAndCounters(t *testing.T) {
 
 func lifecycleUniqueViolation(err error) bool {
 	var pgErr *pgconn.PgError
-	var sqliteErr sqlite3.Error
 	return errors.As(err, &pgErr) && pgErr.Code == "23505" ||
-		errors.As(err, &sqliteErr) && sqliteErr.ExtendedCode == sqlite3.ErrConstraintUnique
+		database.IsSQLiteUniqueConstraint(err)
 }
 
 func checkUpdateClientStatRowLocks(t *testing.T) {

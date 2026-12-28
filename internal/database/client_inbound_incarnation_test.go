@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"gorm.io/driver/postgres"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
@@ -35,7 +34,7 @@ func legacyMembershipFixture(t *testing.T, columnExists bool) (string, *gorm.DB)
 	dir := t.TempDir()
 	t.Setenv("XUI_DB_FOLDER", dir)
 	path := filepath.Join(dir, "x-ui.db")
-	dialect := sqlite.Open(path)
+	dialect := openSQLiteDialector(path)
 	if config.GetDBKind() == DialectPostgres {
 		dialect = postgres.Open(config.GetDBDSN())
 	}

@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"gorm.io/driver/postgres"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
@@ -18,7 +17,7 @@ import (
 func TestSnapshotRevisionsDirectWritesAndRollback(t *testing.T) {
 	for _, dialect := range []string{"sqlite", "postgres"} {
 		t.Run(dialect, func(t *testing.T) {
-			driver := sqlite.Open(filepath.Join(t.TempDir(), "revisions.db"))
+			driver := openSQLiteDialector(filepath.Join(t.TempDir(), "revisions.db"))
 			if dialect == "postgres" {
 				dsn := os.Getenv("XUI_TEST_PG_DSN")
 				if dsn == "" {
