@@ -2,7 +2,6 @@ package database
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"os"
@@ -73,7 +72,7 @@ func TestBackupSQLiteProducesValidSnapshotDuringWrites(t *testing.T) {
 		t.Fatalf("validate backup: %v", err)
 	}
 
-	backup, err := sql.Open("sqlite3", backupPath)
+	backup, err := openSQLiteDB(backupPath)
 	if err != nil {
 		t.Fatalf("open backup: %v", err)
 	}

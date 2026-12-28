@@ -1,16 +1,19 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Divider, Modal, Spin, Tabs, Tag, Tooltip } from 'antd';
-import { CopyOutlined, SyncOutlined, DeleteOutlined, DownloadOutlined } from '@ant-design/icons';
+import { Button, Divider, Modal, Popover, Spin, Tabs, Tag, Tooltip } from 'antd';
+import { CopyOutlined, SyncOutlined, DeleteOutlined, DownloadOutlined, QrcodeOutlined } from '@ant-design/icons';
 
 import { HttpUtil, IntlUtil, SizeFormatter, ColorUtils } from '@/utils';
 import { activateOnKey } from '@/utils/a11y';
 import { Protocols } from '@/schemas/primitives';
+import { TOPSECRET_PROFILE_LABELS } from '@/schemas/protocols/inbound/topsecret';
 import { InfinityIcon } from '@/components/ui';
+import ConfigBlock from '@/components/clients/ConfigBlock';
 import { useDatepicker } from '@/hooks/useDatepicker';
-import { wireguardServerPublicKey } from '@/lib/xray/inbound-link';
+import { genTopSecretConfig, genTopSecretLinks, resolveAddr, wireguardServerPublicKey } from '@/lib/xray/inbound-link';
 import MixedProxyLinks from './MixedProxyLinks';
 import { infoLinkInput, tunnelInfoOutputs } from './peerLinks';
+import { QrPanel } from '@/pages/inbounds/qr';
 
 import {
   buildInboundInfo,
@@ -52,6 +55,8 @@ export default function InboundInfoModal({
   const [clientStats, setClientStats] = useState<ClientStats | null>(null);
   const [peerConfigs, setPeerConfigs] = useState<string[][]>([]);
   const [peerLinks, setPeerLinks] = useState<string[][]>([]);
+  const [topsecretConfig, setTopsecretConfig] = useState('');
+  const [links, setLinks] = useState<{ remark?: string; link: string }[]>([]);
   const [subLink, setSubLink] = useState('');
   const [subJsonLink, setSubJsonLink] = useState('');
   const [refreshing, setRefreshing] = useState(false);
@@ -161,6 +166,15 @@ export default function InboundInfoModal({
     const outputs = tunnelInfoOutputs(input);
     setPeerConfigs(outputs.configs);
     setPeerLinks(outputs.links);
+    if (info.protocol === Protocols.TOPSECRET && input) {
+      const address = resolveAddr(input.inbound, nodeAddress, input.fallbackHostname);
+      const settings = { inbound: input.inbound, address, remark: dbInbound.remark };
+      setTopsecretConfig(address ? genTopSecretConfig(settings) : '');
+      setLinks(genTopSecretLinks(input));
+    } else {
+      setTopsecretConfig('');
+      setLinks([]);
+    }
 
     if (clientSet?.subId) {
       setSubLink((subSettings?.subURI || '') + clientSet.subId);
@@ -614,7 +628,7 @@ export default function InboundInfoModal({
           </>
         )}
 
-        {hasShareLink(dbInbound.protocol) && (
+        {hasShareLink(dbInbound.protocol) && dbInbound.protocol !== Protocols.TOPSECRET && (
           <>
             <div className="info-row">
               <dt>{t('security')}</dt>
@@ -1124,6 +1138,131 @@ export default function InboundInfoModal({
               )}
             </Fragment>
           ))}
+        </>
+      )}
+
+      {inbound.protocol === Protocols.TOPSECRET && inbound.settings && (
+        <>
+          <dl className="info-list info-list-block">
+            <div className="info-row">
+              <dt>{t('pages.xray.topsecret.obfuscationProfile')}</dt>
+              <dd>
+                <Tag color="cyan">
+                  {TOPSECRET_PROFILE_LABELS[
+                    String(inbound.settings.obfuscationProfile ?? 'yandex_telemost')
+                  ] ?? String(inbound.settings.obfuscationProfile ?? 'yandex_telemost')}
+                </Tag>
+              </dd>
+            </div>
+            <div className="info-row">
+              <dt>{t('pages.xray.topsecret.secretKey')}</dt>
+              <dd className="value-block">
+                <code className="value-code">
+                  {String(inbound.settings.secretKey ?? 'TopSecretSharedKey')}
+                </code>
+                <Tooltip title={t('copy')}>
+                  <Button
+                    size="small"
+                    className="value-copy"
+                    icon={<CopyOutlined aria-hidden />}
+                    aria-label={t('copy')}
+                    onClick={() =>
+                      copyText(String(inbound.settings?.secretKey ?? 'TopSecretSharedKey'), t)
+                    }
+                  />
+                </Tooltip>
+              </dd>
+            </div>
+            <div className="info-row">
+              <dt>{t('pages.xray.topsecret.shortId')}</dt>
+              <dd>
+                <Tag className="value-tag">
+                  {String(inbound.settings.shortId ?? '0102030405060708')}
+                </Tag>
+              </dd>
+            </div>
+            <div className="info-row">
+              <dt>{t('pages.xray.topsecret.realityDest')}</dt>
+              <dd>
+                <Tag className="value-tag">
+                  {String(inbound.settings.realityDest ?? 'stun.l.google.com:19302')}
+                </Tag>
+              </dd>
+            </div>
+            <div className="info-row">
+              <dt>{t('pages.xray.topsecret.socksPort')}</dt>
+              <dd>
+                <Tag>
+                  {Number(inbound.settings.socksPort ?? 0) > 0
+                    ? Number(inbound.settings.socksPort)
+                    : t('pages.xray.topsecret.direct')}
+                </Tag>
+              </dd>
+            </div>
+            <div className="info-row">
+              <dt>{t('pages.xray.topsecret.bypassRU')}</dt>
+              <dd>
+                <Tag color={inbound.settings.bypassRU ? 'green' : 'default'}>
+                  {inbound.settings.bypassRU ? t('enabled') : t('disabled')}
+                </Tag>
+              </dd>
+            </div>
+          </dl>
+
+          {links.length > 0 && (
+            <>
+              <Divider>{t('pages.inbounds.copyLink')}</Divider>
+              {links.map((link, idx) => (
+                <div key={`ts-link-${idx}`} className="link-panel">
+                  <div className="link-panel-header">
+                    <Tag color="purple">{link.remark || dbInbound.remark || 'TopSecret'}</Tag>
+                    <Tooltip title={t('copy')}>
+                      <Button
+                        size="small"
+                        icon={<CopyOutlined aria-hidden />}
+                        aria-label={t('copy')}
+                        onClick={() => copyText(link.link, t)}
+                      />
+                    </Tooltip>
+                    <Popover
+                      trigger="click"
+                      placement="left"
+                      destroyOnHidden
+                      content={
+                        <QrPanel
+                          value={link.link}
+                          remark={link.remark || dbInbound.remark || 'TopSecret'}
+                          size={220}
+                        />
+                      }
+                    >
+                      <Tooltip title={t('pages.clients.qrCode')}>
+                        <Button
+                          size="small"
+                          icon={<QrcodeOutlined aria-hidden />}
+                          aria-label={t('pages.clients.qrCode')}
+                        />
+                      </Tooltip>
+                    </Popover>
+                  </div>
+                  <code className="link-panel-text">{link.link}</code>
+                </div>
+              ))}
+            </>
+          )}
+
+          {topsecretConfig && (
+            <>
+              <Divider>{t('pages.xray.topsecret.jsonConfig')}</Divider>
+              <ConfigBlock
+                label={dbInbound.remark || 'TopSecret'}
+                text={topsecretConfig}
+                fileName={`${(dbInbound.remark || 'topsecret').replace(/[^a-zA-Z0-9._-]+/g, '_') || 'topsecret'}.json`}
+                qrRemark={dbInbound.remark || 'TopSecret'}
+                tagColor="purple"
+              />
+            </>
+          )}
         </>
       )}
     </>

@@ -25,6 +25,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/eventbus"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/mtproto"
+	"github.com/mhsanaei/3x-ui/v3/internal/topsecret"
 	"github.com/mhsanaei/3x-ui/v3/internal/tuic"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/cronspec"
@@ -363,6 +364,9 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 		err := s.xrayService.RestartXrayFrom(true, service.XrayOriginPanelStartup)
 		if err != nil {
 			logger.Warning("start xray failed:", err)
+		}
+		if err := topsecret.GetService().StartTopSecretInbound(); err != nil {
+			logger.Warning("start topsecret failed:", err)
 		}
 	}
 	// Check whether xray is running every second
@@ -781,7 +785,7 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 		if err := s.tgbotService.TestConnection(); err != nil {
 			return fmt.Errorf("telegram API test failed: %w", err)
 		}
-		s.tgbotService.SendMsgToTgbotAdmins("✅ Test message from 3x-ui")
+		s.tgbotService.SendMsgToTgbotAdmins("✅ Test message from TS-UI")
 		return nil
 	})
 
@@ -890,6 +894,9 @@ func (s *Server) stop(ctx context.Context, stopXray bool, stopTgBot bool) error 
 		})
 	}
 	if stopXray {
+		if err := topsecret.GetService().StopTopSecret(); err != nil {
+			logger.Warning("stop topsecret on shutdown failed:", err)
+		}
 		tuic.GetManager().StopAll()
 		if err := job.NewTuicJob().FlushStoppedTraffic(); err != nil {
 			logger.Warning("persist final TUIC traffic on shutdown failed:", err)

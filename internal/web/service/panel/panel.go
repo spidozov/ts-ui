@@ -131,6 +131,10 @@ func (s *PanelService) RestartPanel(delay time.Duration) error {
 // is enabled on a dev build it compares commits against the rolling dev release;
 // otherwise it compares versions against the latest stable tag.
 func (s *PanelService) GetUpdateInfo() (*PanelUpdateInfo, error) {
+	if config.GetName() == "ts-ui" {
+		current := config.GetPanelVersion()
+		return &PanelUpdateInfo{Channel: "stable", CurrentVersion: current, LatestVersion: current}, nil
+	}
 	if devChannelActive() {
 		return getDevUpdateInfo()
 	}
@@ -215,6 +219,9 @@ func (s *PanelService) GetUpdateStatus() *PanelUpdateStatus {
 }
 
 func (s *PanelService) startUpdate(useDev bool) (int64, error) {
+	if config.GetName() == "ts-ui" {
+		return 0, fmt.Errorf("TS-UI updates are published as source releases at https://github.com/spidozov/ts-ui/releases")
+	}
 	runID := time.Now().UnixNano()
 	if !acquireUpdateSlot(runID) {
 		return 0, fmt.Errorf("a panel update is already in progress")

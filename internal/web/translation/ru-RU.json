@@ -165,7 +165,7 @@
       "xrayUpdates": "Обновления Xray",
       "xraySwitchClickDesk": "Важно: старые версии могут не поддерживать текущие настройки",
       "updatePanel": "Обновить панель",
-      "panelUpdateDesc": "Это обновит 3X-UI до последнего релиза и перезапустит сервис панели.",
+      "panelUpdateDesc": "Это обновит TS-UI до последнего релиза и перезапустит сервис панели.",
       "currentPanelVersion": "Текущая версия панели",
       "latestPanelVersion": "Последняя версия панели",
       "panelUpToDate": "Панель обновлена",
@@ -230,7 +230,7 @@
       "xraySwitchVersionDialogDesc": "Вы точно хотите сменить версию Xray?",
       "xraySwitchVersionPopover": "Xray успешно обновлён",
       "panelUpdateDialog": "Вы действительно хотите обновить панель?",
-      "panelUpdateDialogDesc": "Это обновит 3X-UI до версии #version# и перезапустит сервис панели.",
+      "panelUpdateDialogDesc": "Это обновит TS-UI до версии #version# и перезапустит сервис панели.",
       "panelUpdateStartedPopover": "Обновление панели началось",
       "panelUpdateFailedTitle": "Не удалось обновить панель",
       "panelUpdateFailedDesc": "Обновление не завершилось успешно. Проверьте журналы сервера или выполните 'x-ui update' в командной строке.",
@@ -1582,7 +1582,7 @@
       "subAnnounce": "Объявление",
       "subAnnounceDesc": "Текст объявления, отображаемый в VPN-клиенте. Поддерживает токены идентификации клиента: {{EMAIL}}, {{ID}}, {{SHORT_ID}}, {{SUB_ID}}, {{TELEGRAM_ID}}.",
       "subThemeDir": "Каталог темы подписки",
-      "subThemeDirDesc": "Абсолютный путь к папке с пользовательским шаблоном (index.html/sub.html) для страницы подписки (например, /etc/3x-ui/sub_templates/my-theme/). Оставьте пустым, чтобы использовать страницу по умолчанию.",
+      "subThemeDirDesc": "Абсолютный путь к папке с пользовательским шаблоном (index.html/sub.html) для страницы подписки (например, /etc/ts-ui/sub_templates/my-theme/). Оставьте пустым, чтобы использовать страницу по умолчанию.",
       "subThemeDirDocs": "Руководство по шаблонам ↗",
       "subEnableRouting": "Включить маршрутизацию",
       "happLinkEnable": "Зашифрованные ссылки подписки",
@@ -2668,6 +2668,23 @@
         "sniHint": "Имя сервера для TLS в клиентском профиле.",
         "sniRequired": "Укажите домен для автозаполнения."
       },
+      "topsecret": {
+        "secretKey": "Секретный ключ",
+        "generateSecretKey": "Сгенерировать секретный ключ",
+        "generateShortId": "Сгенерировать Short ID",
+        "jsonConfig": "Конфигурация клиента TopSecret (JSON)",
+        "direct": "0 (напрямую)",
+        "obfuscationProfile": "Профиль маскировки",
+        "serverPort": "UDP порт сервера",
+        "socksPort": "Исходящий SOCKS5 порт",
+        "socksPortHint": "0 — прямой выход через TSP; ненулевой порт — перенаправление через локальный SOCKS5.",
+        "shortId": "Reality Short ID",
+        "realityDest": "Reality STUN адрес",
+        "bypassRU": "Обход российских IP",
+        "ruWhitelist": "Профили белых списков РФ",
+        "globalProfiles": "Глобальные профили",
+        "copyShareUri": "Копировать ts:// ссылку"
+      },
       "tun": {
         "userLevel": "Уровень пользователя"
       },
@@ -2904,12 +2921,12 @@
     },
     "sponsors": {
       "title": "Спонсоры",
-      "intro": "Компании, поддерживающие разработку 3X-UI. Спонсорские ссылки открываются в новой вкладке.",
+      "intro": "Компании, поддерживающие разработку TS-UI. Спонсорские ссылки открываются в новой вкладке.",
       "become": "Стать спонсором",
       "tag": "Спонсор",
       "visit": "Перейти",
       "yourBrand": "Здесь может быть ваш бренд",
-      "yourBrandText": "Покажите свою компанию тысячам администраторов серверов, которые каждый день открывают 3X-UI."
+      "yourBrandText": "Покажите свою компанию тысячам администраторов серверов, которые каждый день открывают TS-UI."
     }
   },
   "tgbot": {
@@ -2953,7 +2970,7 @@
       "report": "🕰 Запланированные отчеты: {{ .RunTime }}\r\n",
       "datetime": "⏰ Дата и время: {{ .DateTime }}\r\n",
       "hostname": "💻 Хост: {{ .Hostname }}\r\n",
-      "version": "🚀 Версия X-UI: {{ .Version }}\r\n",
+      "version": "🚀 Версия TS-UI: {{ .Version }}\r\n",
       "xrayVersion": "📡 Версия Xray: {{ .XrayVersion }}\r\n",
       "ipv6": "🌐 IPv6: {{ .IPv6 }}\r\n",
       "ipv4": "🌐 IPv4: {{ .IPv4 }}\r\n",

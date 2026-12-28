@@ -255,6 +255,10 @@ func (l *Local) AddInbound(_ context.Context, ib *model.Inbound) error {
 		}
 		return err
 	}
+	if ib.Protocol == model.TopSecret {
+		// Managed by topsecret.Service hooks; never register with Xray gRPC.
+		return nil
+	}
 	add, err := l.PrepareAddInbound(ib)
 	if err != nil {
 		return err
@@ -264,6 +268,9 @@ func (l *Local) AddInbound(_ context.Context, ib *model.Inbound) error {
 
 // PrepareAddInbound snapshots the gRPC request before a caller removes a handler.
 func (l *Local) PrepareAddInbound(ib *model.Inbound) (func() error, error) {
+	if ib.Protocol == model.TopSecret {
+		return func() error { return nil }, nil
+	}
 	config := ib.GenXrayInboundConfig()
 	body, err := json.MarshalIndent(config, "", "  ")
 	if err != nil {
@@ -337,6 +344,9 @@ func (l *Local) DelInbound(_ context.Context, ib *model.Inbound) error {
 		}
 		return nil
 	}
+	if ib.Protocol == model.TopSecret {
+		return nil
+	}
 	return l.withExclusiveAPIPort(func(port int) error {
 		resolve := l.deps.UserMutationProcess
 		var process *xray.Process
@@ -375,6 +385,18 @@ func (l *Local) UpdateInbound(ctx context.Context, oldIb, newIb *model.Inbound) 
 	}
 	if oldIb.Protocol == model.TUIC || newIb.Protocol == model.TUIC {
 		return l.updateTuicInbound(ctx, oldIb, newIb)
+	}
+	if oldIb.Protocol == model.TopSecret || newIb.Protocol == model.TopSecret {
+		if oldIb.Protocol == model.TopSecret && newIb.Protocol != model.TopSecret {
+			if !newIb.Enable {
+				return nil
+			}
+			return l.AddInbound(ctx, newIb)
+		}
+		if oldIb.Protocol != model.TopSecret {
+			_ = l.DelInbound(ctx, oldIb)
+		}
+		return nil
 	}
 	if !newIb.Enable {
 		_ = l.DelInbound(ctx, oldIb)
@@ -559,7 +581,7 @@ func (l *Local) addPreparedUser(_ context.Context, ib *model.Inbound, userMap ma
 		}
 		return nil
 	}
-	if ib.Protocol == model.MTProto || ib.Protocol == model.AmneziaWG {
+	if ib.Protocol == model.MTProto || ib.Protocol == model.AmneziaWG || ib.Protocol == model.TopSecret {
 		return nil
 	}
 	return l.withUserAPI(func(api *xray.XrayAPI, target userMutationTarget) error {
@@ -617,7 +639,7 @@ func (l *Local) AddUsers(ctx context.Context, ib *model.Inbound, ops []UserAddOp
 		}
 		return errs
 	}
-	if ib.Protocol == model.MTProto || ib.Protocol == model.AmneziaWG {
+	if ib.Protocol == model.MTProto || ib.Protocol == model.AmneziaWG || ib.Protocol == model.TopSecret {
 		return errs
 	}
 	if ib.Protocol == model.WireGuard {
@@ -661,7 +683,7 @@ func (l *Local) removeUser(_ context.Context, ib *model.Inbound, email string, e
 		}
 		return false, nil
 	}
-	if ib.Protocol == model.MTProto || ib.Protocol == model.AmneziaWG {
+	if ib.Protocol == model.MTProto || ib.Protocol == model.AmneziaWG || ib.Protocol == model.TopSecret {
 		return false, nil
 	}
 	confirmed := false
@@ -714,7 +736,7 @@ func (l *Local) RemoveUsers(ctx context.Context, ib *model.Inbound, emails []str
 		}
 		return errs
 	}
-	if ib.Protocol == model.MTProto || ib.Protocol == model.AmneziaWG {
+	if ib.Protocol == model.MTProto || ib.Protocol == model.AmneziaWG || ib.Protocol == model.TopSecret {
 		return errs
 	}
 	if ib.Protocol == model.WireGuard {

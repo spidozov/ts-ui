@@ -230,6 +230,7 @@ export default function InboundList({
     <Card
       size="small"
       hoverable
+      className="ios-glass-card table-container-card"
       title={
         <div className="card-toolbar">
           <Button

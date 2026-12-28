@@ -217,6 +217,7 @@ const INBOUND_PROTOCOL_COLORS: Record<string, string> = {
   mixed: 'lime',
   tunnel: 'orange',
   tuic: 'orange',
+  topsecret: 'purple',
 };
 const INBOUND_CHIP_LIMIT = 1;
 // A shared empty array keeps the memoised chip cell from seeing a fresh prop for
@@ -1547,7 +1548,7 @@ export default function ClientsPage() {
               ) : (
                 <Row gutter={[isMobile ? 8 : 16, isMobile ? 8 : 12]}>
                   <Col span={24}>
-                    <Card size="small" hoverable className="summary-card">
+                    <Card size="small" hoverable className="summary-card ios-glass-card">
                       <Row gutter={[16, 12]}>
                         <Col xs={12} sm={8} md={4}>
                           <SummaryStat
@@ -1614,6 +1615,7 @@ export default function ClientsPage() {
                     <Card
                       size="small"
                       hoverable
+                      className="table-container-card ios-glass-card"
                       title={
                         <div className="card-toolbar">
                           {selectedRowKeys.length === 0 ? (

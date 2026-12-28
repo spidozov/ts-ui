@@ -24,6 +24,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
 	"github.com/mhsanaei/3x-ui/v3/internal/mtproto"
+	"github.com/mhsanaei/3x-ui/v3/internal/topsecret"
 	"github.com/mhsanaei/3x-ui/v3/internal/tuic"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/maskcompat"
@@ -580,7 +581,7 @@ func (s *InboundService) GetInboundOptions(userId int) ([]InboundOption, error) 
 
 func inboundStreamHints(protocol string, streamSettings string, settings string) (string, string) {
 	p := strings.ToLower(protocol)
-	if p == "wireguard" || p == "amneziawg" || p == "hysteria" {
+	if p == "wireguard" || p == "amneziawg" || p == "hysteria" || p == "topsecret" {
 		return "udp", ""
 	}
 	var netHint, secHint string
@@ -1624,6 +1625,11 @@ func (s *InboundService) AddInboundContext(ctx context.Context, inbound *model.I
 	if err := s.normalizeAmneziaWGSettings(inbound, nil); err != nil {
 		return inbound, false, err
 	}
+	if inbound.Protocol == model.TopSecret {
+		if _, err := topsecret.ParseSettings(inbound.Settings); err != nil {
+			return inbound, false, common.NewError(err)
+		}
+	}
 	if inbound.NodeID != nil {
 		if err := checkNodeCanHostProtocol(database.GetDB(), *inbound.NodeID, inbound.Protocol); err != nil {
 			return inbound, false, err
@@ -1843,7 +1849,7 @@ func (s *InboundService) AddInboundContext(ctx context.Context, inbound *model.I
 					snap, sErr := s.loadRuntimeInboundSnapshot(tx, inbound, clientEmails, true)
 					if sErr != nil {
 						logger.Debug("Unable to prepare runtime inbound config:", sErr)
-						if inbound.Protocol != model.MTProto && inbound.Protocol != model.TUIC {
+						if inbound.Protocol != model.MTProto && inbound.Protocol != model.TUIC && inbound.Protocol != model.TopSecret {
 							needRestart = true
 						}
 					} else {
@@ -1861,7 +1867,7 @@ func (s *InboundService) AddInboundContext(ctx context.Context, inbound *model.I
 								logger.Debug("New inbound added on", rt.Name(), ":", committedInbound.Tag)
 							} else {
 								logger.Debug("Unable to add inbound on", rt.Name(), ":", err1)
-								if committedInbound.Protocol != model.MTProto && committedInbound.Protocol != model.TUIC {
+								if committedInbound.Protocol != model.MTProto && committedInbound.Protocol != model.TUIC && committedInbound.Protocol != model.TopSecret {
 									needRestart = true
 								}
 							}
@@ -1880,6 +1886,12 @@ func (s *InboundService) AddInboundContext(ctx context.Context, inbound *model.I
 	}
 	if postCommitApply != nil {
 		postCommitApply()
+	}
+
+	if inbound.NodeID == nil && inbound.Protocol == model.TopSecret && inbound.Enable {
+		if tsErr := topsecret.GetService().RestartTopSecret(); tsErr != nil {
+			logger.Warning("AddInbound: restart topsecret failed:", tsErr)
+		}
 	}
 
 	// A routed mtproto inbound is not an Xray inbound itself, so the runtime
@@ -1947,7 +1959,9 @@ func (s *InboundService) delInbound(id int) (bool, func(), error) {
 						}
 					}
 				} else {
-					needRestart = true
+					if ib.Protocol != model.MTProto && ib.Protocol != model.TUIC && ib.Protocol != model.TopSecret {
+						needRestart = true
+					}
 				}
 			}
 		} else {
@@ -1987,6 +2001,11 @@ func (s *InboundService) delInbound(id int) (bool, func(), error) {
 			noteLocalXrayRevocation(&ib)
 		} else {
 			xrayState.noteConfigChange()
+		}
+	}
+	if loadErr == nil && ib.NodeID == nil && ib.Protocol == model.TopSecret && ib.Enable {
+		if tsErr := topsecret.GetService().RestartTopSecret(); tsErr != nil {
+			logger.Warning("DelInbound: restart topsecret failed:", tsErr)
 		}
 	}
 	if loadErr == nil && ib.Tag != "" {
@@ -2281,6 +2300,13 @@ func (s *InboundService) SetInboundEnable(id int, enable bool) (bool, error) {
 		return false, nil
 	}
 
+	if inbound.Protocol == model.TopSecret {
+		if tsErr := topsecret.GetService().RestartTopSecret(); tsErr != nil {
+			logger.Warning("SetInboundEnable: restart topsecret failed:", tsErr)
+		}
+		return false, nil
+	}
+
 	if mtprotoRoutesThroughXray(inbound) {
 		needRestart = true
 	}
@@ -2405,6 +2431,11 @@ func (s *InboundService) UpdateInboundContext(ctx context.Context, inbound *mode
 	}
 	if err := s.normalizeAmneziaWGSettings(inbound, oldInbound); err != nil {
 		return inbound, false, err
+	}
+	if inbound.Protocol == model.TopSecret {
+		if _, err := topsecret.ParseSettings(inbound.Settings); err != nil {
+			return inbound, false, common.NewError(err)
+		}
 	}
 	inbound.SubSortIndex = normalizeSubSortIndex(inbound.SubSortIndex)
 
@@ -2691,7 +2722,9 @@ func (s *InboundService) UpdateInboundContext(ctx context.Context, inbound *mode
 				return perr
 			}
 			if !push {
-				needRestart = true
+				if !servedOutsideXray(oldProtocol) && !servedOutsideXray(oldInbound.Protocol) {
+					needRestart = true
+				}
 			} else if servedOutsideXray(oldProtocol) || servedOutsideXray(oldInbound.Protocol) {
 				oldSnapshot := *oldInbound
 				oldSnapshot.Tag = tag
@@ -2928,6 +2961,11 @@ func (s *InboundService) UpdateInboundContext(ctx context.Context, inbound *mode
 	if revokesAccess && needRestart {
 		noteLocalXrayRevocation(oldInbound)
 	}
+	if oldInbound.NodeID == nil && (oldProtocol == model.TopSecret || oldInbound.Protocol == model.TopSecret) {
+		if tsErr := topsecret.GetService().RestartTopSecret(); tsErr != nil {
+			logger.Warning("UpdateInbound: restart topsecret failed:", tsErr)
+		}
+	}
 	// After the rename is committed, point any routing rules / loopback outbounds
 	// in xrayTemplateConfig at the new tag (oldInbound.Tag now holds the resolved
 	// new tag; tag holds the pre-edit one). Done post-commit so a sync failure
@@ -3097,7 +3135,7 @@ func inboundSettingsWithoutClientsEqual(a, b string) bool {
 // servedOutsideXray: these protocols run under their own manager, whose update
 // reconfigures in place where a Del+Add would drop every live session.
 func servedOutsideXray(protocol model.Protocol) bool {
-	return protocol == model.MTProto || protocol == model.TUIC || protocol == model.AmneziaWG
+	return protocol == model.MTProto || protocol == model.TUIC || protocol == model.AmneziaWG || protocol == model.TopSecret
 }
 
 // applyInboundUserOps handles client-only changes in place, or returns false

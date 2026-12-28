@@ -1,6 +1,6 @@
 import ClientWireguardDevices from './ClientWireguardDevices';
 import { useClientWireguardDevices } from '@/hooks/useClientWireguardDevices';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Divider, Modal, Popover, Tag, Tooltip, message } from 'antd';
 import {
@@ -17,7 +17,7 @@ import { normalizeClientIps, type ClientIpInfo } from '@/lib/clients/ip-log';
 import { useDatepicker } from '@/hooks/useDatepicker';
 import { useClientHwids } from '@/hooks/useClientHwids';
 import type { ClientRecord, InboundOption } from '@/hooks/useClients';
-import { isPostQuantumLink } from '@/lib/xray/inbound-link';
+import { isPostQuantumLink, topsecretConfigFromLink } from '@/lib/xray/inbound-link';
 import { LinkTags, linkMetaText, parseLinkParts } from '@/lib/xray/link-label';
 import { QrPanel } from '@/pages/inbounds/qr';
 import ClientHwidListModal from '@/components/clients/ClientHwidList';
@@ -49,6 +49,7 @@ const INBOUND_PROTOCOL_COLORS: Record<string, string> = {
   mixed: 'lime',
   tunnel: 'orange',
   tuic: 'orange',
+  topsecret: 'purple',
 };
 
 const INBOUND_CHIP_LIMIT = 1;
@@ -800,6 +801,28 @@ export default function ClientInfoModal({
                 })}
               </>
             )}
+
+            {links
+              .filter((l) => l.trim().toLowerCase().startsWith('ts://'))
+              .map((tsLink, idx) => {
+                const cfg = topsecretConfigFromLink(tsLink);
+                if (!cfg) return null;
+                const parts = parseLinkParts(tsLink);
+                const label = parts?.remark || `TopSecret ${idx + 1}`;
+                const safeName = label.replace(/[^a-zA-Z0-9._-]+/g, '_');
+                return (
+                  <Fragment key={`ts-cfg-${idx}`}>
+                    {idx === 0 && <Divider>{t('pages.xray.topsecret.jsonConfig')}</Divider>}
+                    <ConfigBlock
+                      label={label}
+                      text={cfg}
+                      fileName={`${safeName || 'topsecret'}.json`}
+                      qrRemark={label}
+                      tagColor="purple"
+                    />
+                  </Fragment>
+                );
+              })}
           </>
         )}
       </Modal>

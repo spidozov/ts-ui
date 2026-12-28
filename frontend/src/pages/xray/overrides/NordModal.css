@@ -53,7 +53,7 @@
 
 .nord-data-table td:last-child {
   word-break: break-all;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
 }
 

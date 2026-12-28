@@ -7,7 +7,7 @@
 .warp-data-table td {
   padding: 4px 8px;
   word-break: break-all;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
 }
 

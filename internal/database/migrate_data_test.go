@@ -16,7 +16,6 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
 	"gorm.io/driver/postgres"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
@@ -32,7 +31,7 @@ func TestMigrateData_CompositeKeyTableLargerThanBatch(t *testing.T) {
 
 	// Seed a pre-outbox SQLite source with >500 client_inbounds rows.
 	srcPath := t.TempDir() + "/x-ui.db"
-	src, err := gorm.Open(sqlite.Open(srcPath), &gorm.Config{Logger: logger.Discard})
+	src, err := gorm.Open(openSQLiteDialector(srcPath), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatalf("open sqlite: %v", err)
 	}
@@ -95,7 +94,7 @@ func TestMigrateData_PreservesFalseDefaultedColumns(t *testing.T) {
 	}
 
 	srcPath := t.TempDir() + "/x-ui.db"
-	src, err := gorm.Open(sqlite.Open(srcPath), &gorm.Config{Logger: logger.Discard})
+	src, err := gorm.Open(openSQLiteDialector(srcPath), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatalf("open sqlite: %v", err)
 	}
@@ -172,7 +171,7 @@ func TestMigrateData_FailedCopyLeavesDestinationUntouched(t *testing.T) {
 	seedSource := func(username string) string {
 		t.Helper()
 		srcPath := t.TempDir() + "/x-ui.db"
-		src, err := gorm.Open(sqlite.Open(srcPath), &gorm.Config{Logger: logger.Discard})
+		src, err := gorm.Open(openSQLiteDialector(srcPath), &gorm.Config{Logger: logger.Discard})
 		if err != nil {
 			t.Fatalf("open sqlite: %v", err)
 		}
@@ -203,7 +202,7 @@ func TestMigrateData_FailedCopyLeavesDestinationUntouched(t *testing.T) {
 	}
 
 	brokenSrc := seedSource("evil")
-	breaker, err := gorm.Open(sqlite.Open(brokenSrc), &gorm.Config{Logger: logger.Discard})
+	breaker, err := gorm.Open(openSQLiteDialector(brokenSrc), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		t.Fatalf("reopen broken source: %v", err)
 	}

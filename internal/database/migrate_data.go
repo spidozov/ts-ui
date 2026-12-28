@@ -16,7 +16,6 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 
 	"gorm.io/driver/postgres"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
@@ -118,7 +117,7 @@ func (l *MaintenanceLease) migrateData(srcPath, dstDSN string, restoring bool) e
 	}
 
 	srcDSN := srcPath + "?_journal_mode=WAL&_busy_timeout=10000"
-	src, err := gorm.Open(sqlite.Open(srcDSN), &gorm.Config{Logger: logger.Discard})
+	src, err := gorm.Open(openSQLiteDialector(srcDSN), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		return fmt.Errorf("open sqlite source: %w", err)
 	}
@@ -261,7 +260,7 @@ func ExportPostgresToSQLite(srcDSN, dstPath string) error {
 	defer srcSQL.Close()
 
 	// No WAL: keep all data in the main file so it is complete once closed.
-	dst, err := gorm.Open(sqlite.Open(dstPath+"?_busy_timeout=10000"), &gorm.Config{Logger: logger.Discard})
+	dst, err := gorm.Open(openSQLiteDialector(dstPath+"?_busy_timeout=10000"), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		return fmt.Errorf("open sqlite destination: %w", err)
 	}
@@ -453,7 +452,7 @@ func tableWithIdColumn(db *gorm.DB, m any) (string, bool) {
 // columns the row copy reads. Data-level upgrades are not needed here: they
 // run dialect-agnostically on the destination via InitDB after the import.
 func PrepareSQLiteForMigration(dbPath string) error {
-	gdb, err := gorm.Open(sqlite.Open(dbPath+"?_busy_timeout=10000"), &gorm.Config{Logger: logger.Discard})
+	gdb, err := gorm.Open(openSQLiteDialector(dbPath+"?_busy_timeout=10000"), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		return err
 	}

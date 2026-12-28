@@ -20,6 +20,7 @@ export type ProtocolFlags = {
   isAmneziawg?: boolean;
   isTuic?: boolean;
   isTunnel?: boolean;
+  isTopSecret?: boolean;
 };
 
 export interface DBInboundRecord extends ProtocolFlags {

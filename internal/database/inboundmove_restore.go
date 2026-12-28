@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
@@ -51,7 +50,7 @@ func (h InboundMoveRestoreHistory) CheckSQLite(path string) error {
 	if len(h.jobs)+len(h.participants) == 0 {
 		return nil
 	}
-	db, err := gorm.Open(sqlite.Open("file:"+filepath.ToSlash(path)+"?mode=ro"), &gorm.Config{Logger: logger.Discard})
+	db, err := gorm.Open(openSQLiteDialector("file:"+filepath.ToSlash(path)+"?mode=ro"), &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		return errors.Join(ErrInboundMoveRestoreHistory, err)
 	}

@@ -27,7 +27,7 @@
 
 .client-badge-emails > div {
   padding: 2px 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 12px;
 }
 
@@ -167,4 +167,31 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: default;
+}
+
+.tag-name .inbound-host-remarks {
+  font-weight: 400;
+}
+
+.inbounds-page.is-dark .inbound-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(28, 28, 32, 0.75);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.inbounds-page.is-dark .inbound-card.is-selected {
+  border-color: rgba(10, 132, 255, 0.5);
+  background: rgba(10, 132, 255, 0.08);
+}
+
+.inbounds-page.is-dark .ant-table-thead > tr > th {
+  background: rgba(24, 30, 48, 0.85) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.inbounds-page.is-dark .ant-table-tbody > tr:hover > td {
+  background: rgba(255, 255, 255, 0.05) !important;
 }

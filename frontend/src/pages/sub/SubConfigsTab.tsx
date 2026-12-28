@@ -6,6 +6,7 @@ import { CopyOutlined } from '@ant-design/icons';
 import ConfigBlock from '@/components/clients/ConfigBlock';
 import {
   amneziawgConfigFromLink,
+  topsecretConfigFromLink,
   isPostQuantumLink,
   wireguardConfigFromLink,
 } from '@/lib/xray/inbound-link';
@@ -37,6 +38,9 @@ export default function SubConfigsTab({ links, linkRemarks = [], onCopy }: SubCo
         const isWireguardLink = link.startsWith('wireguard://') || link.startsWith('wg://');
         const wireguardConfig = isWireguardLink ? wireguardConfigFromLink(link, rowTitle) : '';
         const amneziawgConfig = link.startsWith('vpn://') ? amneziawgConfigFromLink(link) : '';
+        const topsecretConfig = link.trim().toLowerCase().startsWith('ts://')
+          ? topsecretConfigFromLink(link)
+          : '';
         return (
           <Fragment key={link}>
             <div className="sub-row">
@@ -70,6 +74,15 @@ export default function SubConfigsTab({ links, linkRemarks = [], onCopy }: SubCo
                 label={t('pages.clients.amneziaWgConfig')}
                 text={amneziawgConfig}
                 fileName={`${rowTitle || 'peer'}.conf`}
+                qrRemark={rowTitle}
+                tagColor="purple"
+              />
+            )}
+            {topsecretConfig && (
+              <ConfigBlock
+                label={t('pages.xray.topsecret.jsonConfig')}
+                text={topsecretConfig}
+                fileName={`${(rowTitle || 'topsecret').replace(/[^a-zA-Z0-9._-]+/g, '_') || 'topsecret'}.json`}
                 qrRemark={rowTitle}
                 tagColor="purple"
               />

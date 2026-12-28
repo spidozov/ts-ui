@@ -191,6 +191,10 @@ export class DBInbound {
     return this.protocol === Protocols.TUNNEL;
   }
 
+  get isTopSecret() {
+    return this.protocol === Protocols.TOPSECRET;
+  }
+
   get address(): string {
     let address = location.hostname;
     if (!ObjectUtil.isEmpty(this.listen) && this.listen !== '0.0.0.0') {

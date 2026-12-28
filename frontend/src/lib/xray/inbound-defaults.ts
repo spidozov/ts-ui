@@ -10,10 +10,8 @@ import {
 } from '@/schemas/protocols/inbound/masque';
 import type { MixedInboundSettings } from '@/schemas/protocols/inbound/mixed';
 import type { MtprotoClient, MtprotoInboundSettings } from '@/schemas/protocols/inbound/mtproto';
-import type {
-  ShadowsocksClient,
-  ShadowsocksInboundSettings,
-} from '@/schemas/protocols/inbound/shadowsocks';
+import type { ShadowsocksClient, ShadowsocksInboundSettings } from '@/schemas/protocols/inbound/shadowsocks';
+import type { TopSecretInboundSettings } from '@/schemas/protocols/inbound/topsecret';
 import type { TrojanClient, TrojanInboundSettings } from '@/schemas/protocols/inbound/trojan';
 import type { TuicClient, TuicInboundSettings } from '@/schemas/protocols/inbound/tuic';
 import type { TunInboundSettings } from '@/schemas/protocols/inbound/tun';
@@ -370,6 +368,18 @@ export function createDefaultTuicInboundSettings(): TuicInboundSettings {
   };
 }
 
+export function createDefaultTopSecretInboundSettings(): TopSecretInboundSettings {
+  return {
+    socksPort: 0,
+    serverPort: 44333,
+    secretKey: RandomUtil.randomSeq(16),
+    obfuscationProfile: 'yandex_telemost',
+    bypassRU: false,
+    shortId: RandomUtil.randomSeq(16, { type: 'hex' }),
+    realityDest: 'stun.l.google.com:19302',
+  };
+}
+
 // Protocol-aware dispatch over every inbound-settings factory. Mirrors
 // the legacy `Inbound.Settings.getSettings(protocol)` dispatcher, but
 // returns a plain Zod-parsable object instead of a class instance.
@@ -389,7 +399,8 @@ export type AnyInboundSettings =
   | MtprotoInboundSettings
   | AmneziawgInboundSettings
   | TuicInboundSettings
-  | MasqueInboundSettings;
+  | MasqueInboundSettings
+  | TopSecretInboundSettings;
 
 export function createDefaultInboundSettings(protocol: string): AnyInboundSettings | null {
   switch (protocol) {
@@ -421,6 +432,8 @@ export function createDefaultInboundSettings(protocol: string): AnyInboundSettin
       return createDefaultTuicInboundSettings();
     case 'masque':
       return createDefaultMasqueInboundSettings();
+    case 'topsecret':
+      return createDefaultTopSecretInboundSettings();
     default:
       return null;
   }

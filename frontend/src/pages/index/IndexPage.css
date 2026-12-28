@@ -535,3 +535,44 @@
 .index-page .ip-hidden {
   filter: blur(6px);
 }
+
+/* TS-UI Apple Dark Glassmorphism Overview Polish */
+.index-page .ov-mono {
+  font-family: var(--font-mono), monospace;
+}
+
+.index-page.is-dark .ov-bar,
+.index-page.is-dark .ov-tile,
+.index-page.is-dark .ov-wide-head,
+.index-page.is-dark .ov-strip-grid {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.index-page.is-dark .ov-tile {
+  background: rgba(18, 22, 36, 0.72);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.index-page.is-dark .ov-tile:hover {
+  border-color: rgba(168, 85, 247, 0.35);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 18px rgba(168, 85, 247, 0.16);
+}
+
+.index-page.is-dark .ov-state[data-state='running'] .ov-state-dot {
+  box-shadow: 0 0 10px rgba(48, 209, 88, 0.75);
+}
+
+.index-page.is-dark .ip-toggle-icon {
+  color: #a855f7;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.index-page.is-dark .ip-toggle-icon:hover {
+  color: #06b6d4;
+  transform: scale(1.15);
+}

@@ -68,6 +68,7 @@ export interface DBInboundLike {
   isMixed?: boolean;
   isHTTP?: boolean;
   isWireguard?: boolean;
+  isTopSecret?: boolean;
   settings: unknown;
   streamSettings: unknown;
   sniffing: unknown;

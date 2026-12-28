@@ -4,6 +4,7 @@ import { AmneziaWGKeepAliveRangeSchema } from '@/schemas/primitives/keepalive';
 
 import type { Inbound } from '@/schemas/api/inbound';
 import type { AmneziawgInboundSettings } from '@/schemas/protocols/inbound/amneziawg';
+import type { TopSecretInboundSettings } from '@/schemas/protocols/inbound/topsecret';
 import type {
   WireguardInboundPeer,
   WireguardInboundSettings,
@@ -95,6 +96,158 @@ function applyFinalMaskToParams(
 ): void {
   const payload = serializeFinalMask(finalmask);
   if (payload.length > 0) params.set('fm', payload);
+}
+
+export interface GenTopSecretLinkInput {
+  inbound: Inbound;
+  address: string;
+  port?: number;
+  remark?: string;
+  externalProxy?: NonNullable<NonNullable<Inbound['streamSettings']>['externalProxy']>[number] | null;
+}
+
+function resolveTopSecretSettings(inbound: Inbound): TopSecretInboundSettings {
+  const raw = (inbound.settings ?? {}) as Record<string, unknown>;
+  const serverPort =
+    typeof raw.serverPort === 'number' && raw.serverPort > 0
+      ? raw.serverPort
+      : inbound.port > 0
+        ? inbound.port
+        : 44333;
+  return {
+    socksPort: typeof raw.socksPort === 'number' && raw.socksPort >= 0 ? raw.socksPort : 0,
+    serverPort,
+    secretKey:
+      typeof raw.secretKey === 'string' && raw.secretKey.trim().length > 0
+        ? raw.secretKey.trim()
+        : 'TopSecretSharedKey',
+    obfuscationProfile:
+      typeof raw.obfuscationProfile === 'string' && raw.obfuscationProfile.trim().length > 0
+        ? raw.obfuscationProfile.trim()
+        : 'yandex_telemost',
+    bypassRU: Boolean(raw.bypassRU),
+    shortId:
+      typeof raw.shortId === 'string' && raw.shortId.trim().length > 0
+        ? raw.shortId.trim()
+        : '0102030405060708',
+    realityDest:
+      typeof raw.realityDest === 'string' && raw.realityDest.trim().length > 0
+        ? raw.realityDest.trim()
+        : 'stun.l.google.com:19302',
+  };
+}
+
+// TopSecret share link:
+// ts://<secretKey>@<host>:<port>?profile=<profile>&sid=<shortId>&dest=<realityDest>&bypass_ru=<0|1>#<remark>
+export function genTopSecretLink(input: GenTopSecretLinkInput): string {
+  const { inbound, address, port, remark = '', externalProxy = null } = input;
+  if (inbound.protocol !== 'topsecret') return '';
+  const host = formatUrlHost(externalProxy?.dest || address);
+  if (!host) return '';
+  const s = resolveTopSecretSettings(inbound);
+  const targetPort = externalProxy?.port || port || s.serverPort || 44333;
+  if (targetPort <= 0 || targetPort > 65535) return '';
+
+  const url = new URL(`ts://${encodeURIComponent(s.secretKey)}@${host}:${targetPort}`);
+  url.searchParams.set('profile', s.obfuscationProfile);
+  url.searchParams.set('sid', s.shortId);
+  url.searchParams.set('dest', s.realityDest);
+  url.searchParams.set('bypass_ru', s.bypassRU ? '1' : '0');
+  if (remark) {
+    url.hash = encodeURIComponent(remark);
+  }
+  return url.toString();
+}
+
+export function genTopSecretConfig(input: GenTopSecretLinkInput): string {
+  const { inbound, address, port, remark = '', externalProxy = null } = input;
+  if (inbound.protocol !== 'topsecret') return '';
+  const s = resolveTopSecretSettings(inbound);
+  const raw = (inbound.settings ?? {}) as Record<string, unknown>;
+  const targetHost = (externalProxy?.dest || address).replace(/^\[|\]$/g, '');
+  const targetPort = externalProxy?.port || port || s.serverPort || 44333;
+  const payload: Record<string, unknown> = {
+    protocol: 'topsecret',
+    remark: remark || inbound.remark || '',
+    serverAddress: targetHost,
+    serverPort: targetPort,
+    socksPort: s.socksPort,
+    secretKey: s.secretKey,
+    obfuscationProfile: s.obfuscationProfile,
+    bypassRU: s.bypassRU,
+    shortId: s.shortId,
+    realityDest: s.realityDest,
+  };
+  if (typeof raw.publicKey === 'string' && raw.publicKey.trim().length > 0) {
+    payload.publicKey = raw.publicKey.trim();
+  }
+  return stringifyTopSecretClientConfig(payload);
+}
+
+function stringifyTopSecretClientConfig(profile: Record<string, unknown>): string {
+  return JSON.stringify({
+    ...profile,
+    mode: 'client',
+    listen_ip: '127.0.0.1',
+    listen_port: 1080,
+    remote_ip: profile.serverAddress,
+    remote_port: profile.serverPort,
+    key: profile.secretKey,
+    profile: profile.obfuscationProfile,
+    bypass_ru: profile.bypassRU,
+    short_id: profile.shortId,
+    reality_dest: profile.realityDest,
+  }, null, 2);
+}
+
+export function topsecretConfigFromLink(link: string): string {
+  const trimmed = link.trim();
+  if (!trimmed.toLowerCase().startsWith('ts://')) return '';
+  try {
+    const url = new URL(trimmed);
+    const hash = url.hash.replace(/^#/, '');
+    let remark = '';
+    try {
+      remark = decodeURIComponent(hash);
+    } catch {
+      remark = hash;
+    }
+    const bypassRaw = url.searchParams.get('bypass_ru') ?? '';
+    return stringifyTopSecretClientConfig(
+      {
+        protocol: 'topsecret',
+        remark,
+        serverAddress: url.hostname.replace(/^\[|\]$/g, ''),
+        serverPort: url.port ? Number(url.port) : 44333,
+        socksPort: 0,
+        secretKey: decodeURIComponent(url.username || 'TopSecretSharedKey'),
+        obfuscationProfile: url.searchParams.get('profile') || 'yandex_telemost',
+        bypassRU: bypassRaw === '1' || bypassRaw === 'true',
+        shortId: url.searchParams.get('sid') || '0102030405060708',
+        realityDest: url.searchParams.get('dest') || 'stun.l.google.com:19302',
+      },
+    );
+  } catch {
+    return '';
+  }
+}
+
+export function genTopSecretLinks(input: GenWireguardFanoutInput) {
+  const { inbound, remark = '', hostOverride = '', fallbackHostname } = input;
+  if (inbound.protocol !== 'topsecret') return [];
+  const address = resolveAddr(inbound, hostOverride, fallbackHostname);
+  const endpoints = inbound.streamSettings?.externalProxy?.length
+    ? tunnelEndpoints(inbound, address)
+    : [{ address, port: resolveTopSecretSettings(inbound).serverPort, remark: '' }];
+  return endpoints
+    .map((endpoint) => {
+      const label = [remark, endpoint.remark].filter(Boolean).join('-');
+      return {
+        remark: label,
+        link: genTopSecretLink({ inbound, address: endpoint.address, port: endpoint.port, remark: label }),
+      };
+    })
+    .filter(({ link }) => Boolean(link));
 }
 
 export interface GenWireguardLinkInput {

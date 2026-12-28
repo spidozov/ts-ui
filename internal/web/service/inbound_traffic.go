@@ -14,6 +14,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/database"
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
+	"github.com/mhsanaei/3x-ui/v3/internal/topsecret"
 	"github.com/mhsanaei/3x-ui/v3/internal/web/runtime"
 	"github.com/mhsanaei/3x-ui/v3/internal/xray"
 
@@ -1016,6 +1017,15 @@ func (s *InboundService) ResetAllTraffics() (bool, error) {
 		needRestart = needRestart || nr
 	}
 	s.propagateResetAllTrafficsToNodes()
+	var activeTopSecret int64
+	_ = database.GetDB().Model(&model.Inbound{}).
+		Where("protocol = ? AND enable = ? AND node_id IS NULL", model.TopSecret, true).
+		Count(&activeTopSecret).Error
+	if activeTopSecret > 0 || topsecret.GetService().IsRunning() {
+		if tsErr := topsecret.GetService().RestartTopSecret(); tsErr != nil {
+			logger.Warning("ResetAllTraffics: restart topsecret failed:", tsErr)
+		}
+	}
 	return needRestart, nil
 }
 
@@ -1094,6 +1104,11 @@ func (s *InboundService) ResetInboundTraffic(id int) (bool, error) {
 			}
 		} else {
 			logger.Warning("ResetInboundTraffic: runtime lookup failed:", rterr)
+		}
+	}
+	if inbound != nil && inbound.NodeID == nil && inbound.Protocol == model.TopSecret {
+		if tsErr := topsecret.GetService().RestartTopSecret(); tsErr != nil {
+			logger.Warning("ResetInboundTraffic: restart topsecret failed:", tsErr)
 		}
 	}
 	return needRestart, nil

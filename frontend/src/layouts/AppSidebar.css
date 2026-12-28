@@ -24,20 +24,24 @@
 
 .sider-brand,
 .drawer-brand {
-  font-weight: 600;
-  font-size: 18px;
-  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--ant-color-text);
+  white-space: nowrap;
 }
 
 .sider-brand {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
   height: 58px;
-  padding: 0 16px 0 24px;
+  padding: 0 10px 0 14px;
   border-bottom: 1px solid var(--ant-color-border-secondary);
   user-select: none;
   white-space: nowrap;
@@ -47,8 +51,86 @@
 .brand-block {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-width: 0;
   line-height: 1.1;
+}
+
+.brand-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #a855f7 0%, #06b6d4 100%);
+  box-shadow:
+    0 0 14px rgba(168, 85, 247, 0.55),
+    0 0 22px rgba(6, 182, 212, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.brand-badge-icon:hover {
+  transform: scale(1.06) rotate(-3deg);
+  box-shadow:
+    0 0 20px rgba(168, 85, 247, 0.8),
+    0 0 28px rgba(6, 182, 212, 0.55);
+}
+
+.brand-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-ui-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(6, 182, 212, 0.45);
+  color: #06b6d4;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.25);
+  flex-shrink: 0;
+}
+
+.version-status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981, 0 0 12px rgba(16, 185, 129, 0.5);
+  animation: ts-pulse-green 2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes ts-pulse-green {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
 }
 
 .brand-actions {
@@ -379,4 +461,73 @@ body.dark .ant-drawer-body .drawer-menu .ant-menu-item-group-list {
 .drawer-menu .ant-menu-item:not(.ant-menu-item-selected):not(.ant-menu-item-disabled):hover {
   background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent) !important;
   color: var(--ant-color-primary) !important;
+}
+
+/* Apple Dark Glassmorphism Sidebar Theme Overrides */
+body.dark .ant-sidebar > .ant-layout-sider {
+  background: rgba(8, 10, 18, 0.78) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+}
+
+body.dark .sider-brand {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+body.dark .brand-text,
+body.dark .drawer-brand {
+  color: #ffffff;
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 60%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.3));
+}
+
+body.dark .brand-ui-badge {
+  -webkit-text-fill-color: #06b6d4;
+}
+
+body.dark .sider-nav .ant-menu-item-selected,
+body.dark .sider-utility .ant-menu-item-selected,
+body.dark .drawer-menu .ant-menu-item-selected {
+  background: linear-gradient(
+    90deg,
+    rgba(168, 85, 247, 0.22) 0%,
+    rgba(6, 182, 212, 0.16) 100%
+  ) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(6, 182, 212, 0.45) !important;
+  box-shadow:
+    0 0 14px rgba(6, 182, 212, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+body.dark .sider-nav .ant-menu-item-selected .anticon,
+body.dark .sider-utility .ant-menu-item-selected .anticon,
+body.dark .drawer-menu .ant-menu-item-selected .anticon {
+  color: #06b6d4 !important;
+  filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.85));
+}
+
+body.dark .sider-nav .ant-menu-item:not(.ant-menu-item-selected):hover .anticon,
+body.dark .sider-utility .ant-menu-item:not(.ant-menu-item-selected):hover .anticon {
+  color: #a855f7 !important;
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.6));
+}
+
+body.dark .sider-version {
+  font-family: var(--font-mono);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+body.dark .sider-version:hover {
+  border-color: rgba(6, 182, 212, 0.4);
+  color: #06b6d4;
+  box-shadow: 0 0 14px rgba(6, 182, 212, 0.22);
 }

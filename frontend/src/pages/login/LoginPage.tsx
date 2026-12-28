@@ -23,7 +23,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 
-import { FormProvider, useForm } from 'react-hook-form';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { HttpUtil, LanguageManager } from '@/utils';
 import { FormField, rhfZodValidate } from '@/components/form/rhf';
 import { setMessageInstance } from '@/utils/messageBus';
@@ -50,6 +50,10 @@ export default function LoginPage() {
     defaultValues: { username: '', password: '', twoFactorCode: '' },
   });
   const [lang, setLang] = useState<string>(() => LanguageManager.getLanguage());
+  const [usernameValue, passwordValue, twoFactorValue] = useWatch({
+    control: methods.control,
+    name: ['username', 'password', 'twoFactorCode'],
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -124,6 +128,12 @@ export default function LoginPage() {
     <ConfigProvider theme={antdThemeConfig}>
       {messageContextHolder}
       <Layout className={pageClass}>
+        <div className="ambient-glow ambient-glow-1" aria-hidden="true" />
+        <div className="ambient-glow ambient-glow-2" aria-hidden="true" />
+        <div className="ambient-glow ambient-glow-3" aria-hidden="true" />
+        <div className="ambient-glow ambient-glow-4" aria-hidden="true" />
+        <div className="bg-tech-grid" aria-hidden="true" />
+
         <Layout.Content className="login-content">
           <div className="login-toolbar">
             <Button
@@ -170,8 +180,14 @@ export default function LoginPage() {
             ) : (
               <div className="login-card">
                 <div className="brand">
-                  <span className="brand-name">3X-UI</span>
-                  <span className="brand-accent" aria-hidden="true" />
+                  <div className="brand-logo-shield" aria-hidden="true">
+                    <span className="shield-symbol">⚡</span>
+                  </div>
+                  <h1 className="brand-title">TOPSECRET</h1>
+                  <div className="brand-badge">
+                    <span className="badge-pulse" aria-hidden="true" />
+                    <span className="badge-text">TS-UI CONTROL PANEL</span>
+                  </div>
                 </div>
                 <h2 className="welcome">
                   <b>{t('pages.login.title')}</b>
@@ -186,13 +202,14 @@ export default function LoginPage() {
                     <FormField
                       name="username"
                       label={t('username')}
+                      className={`floating-item ${usernameValue ? 'has-value' : ''}`}
                       rules={{ validate: rhfZodValidate(LoginFormSchema.shape.username) }}
                     >
                       <Input
-                        prefix={<UserOutlined aria-hidden />}
+                        prefix={<UserOutlined aria-hidden className="field-icon" />}
                         autoComplete="username"
                         size="large"
-                        placeholder={t('username')}
+                        placeholder=" "
                         autoFocus
                       />
                     </FormField>
@@ -200,13 +217,14 @@ export default function LoginPage() {
                     <FormField
                       name="password"
                       label={t('password')}
+                      className={`floating-item ${passwordValue ? 'has-value' : ''}`}
                       rules={{ validate: rhfZodValidate(LoginFormSchema.shape.password) }}
                     >
                       <Input.Password
-                        prefix={<LockOutlined aria-hidden />}
+                        prefix={<LockOutlined aria-hidden className="field-icon" />}
                         autoComplete="current-password"
                         size="large"
-                        placeholder={t('password')}
+                        placeholder=" "
                       />
                     </FormField>
 
@@ -214,13 +232,14 @@ export default function LoginPage() {
                       <FormField
                         name="twoFactorCode"
                         label={t('twoFactorCode')}
+                        className={`floating-item ${twoFactorValue ? 'has-value' : ''}`}
                         rules={{ validate: rhfZodValidate(TwoFactorCodeSchema) }}
                       >
                         <Input
-                          prefix={<KeyOutlined aria-hidden />}
+                          prefix={<KeyOutlined aria-hidden className="field-icon" />}
                           autoComplete="one-time-code"
                           size="large"
-                          placeholder={t('twoFactorCode')}
+                          placeholder=" "
                         />
                       </FormField>
                     )}
@@ -232,6 +251,7 @@ export default function LoginPage() {
                         loading={submitting}
                         size="large"
                         block
+                        className="glowing-pill-btn"
                       >
                         {t('login')}
                       </Button>

@@ -1,4 +1,4 @@
-// Package config provides configuration management utilities for the 3x-ui panel,
+// Package config provides configuration management utilities for the TS-UI panel,
 // including version information, logging levels, database paths, and environment variable handling.
 package config
 
@@ -49,7 +49,7 @@ func GetBaseVersion() string {
 	return strings.TrimSpace(version)
 }
 
-// GetName returns the name of the 3x-ui application.
+// GetName returns the name of the TS-UI application.
 func GetName() string {
 	return strings.TrimSpace(name)
 }
@@ -161,12 +161,28 @@ func GetDBFolderPath() string {
 	if runtime.GOOS == "windows" {
 		return getBaseDir()
 	}
-	return "/etc/x-ui"
+	if info, err := os.Stat("/etc/ts-ui"); err == nil && info.IsDir() {
+		return "/etc/ts-ui"
+	}
+	if info, err := os.Stat("/etc/x-ui"); err == nil && info.IsDir() {
+		return "/etc/x-ui"
+	}
+	return "/etc/ts-ui"
 }
 
-// GetDBPath returns the full path to the database file.
+// GetDBPath returns the full path to the database file, falling back to a legacy
+// x-ui.db inside the same folder if ts-ui.db does not exist yet.
 func GetDBPath() string {
-	return fmt.Sprintf("%s/%s.db", GetDBFolderPath(), GetName())
+	folder := GetDBFolderPath()
+	tsPath := fmt.Sprintf("%s/%s.db", folder, GetName())
+	if _, err := os.Stat(tsPath); err == nil {
+		return tsPath
+	}
+	legacyPath := fmt.Sprintf("%s/x-ui.db", folder)
+	if _, err := os.Stat(legacyPath); err == nil {
+		return legacyPath
+	}
+	return tsPath
 }
 
 // GetUpdateStatusFilePath returns the path to the panel self-update status
@@ -273,17 +289,22 @@ func init() {
 	if os.Getenv("XUI_DB_FOLDER") != "" {
 		return
 	}
-	oldDBFolder := "/etc/x-ui"
-	oldDBPath := fmt.Sprintf("%s/%s.db", oldDBFolder, GetName())
 	newDBFolder := GetDBFolderPath()
 	newDBPath := fmt.Sprintf("%s/%s.db", newDBFolder, GetName())
-	_, err := os.Stat(newDBPath)
-	if err == nil {
+	if _, err := os.Stat(newDBPath); err == nil {
 		return // new exists
 	}
-	_, err = os.Stat(oldDBPath)
-	if os.IsNotExist(err) {
-		return // old does not exist
+	legacyLocal := fmt.Sprintf("%s/x-ui.db", newDBFolder)
+	if _, err := os.Stat(legacyLocal); err == nil {
+		return // preserve existing local x-ui.db in the same directory
 	}
-	_ = copyFile(oldDBPath, newDBPath) // ignore error
+	for _, oldDBPath := range []string{
+		fmt.Sprintf("/etc/ts-ui/%s.db", GetName()),
+		"/etc/x-ui/x-ui.db",
+	} {
+		if _, err := os.Stat(oldDBPath); err == nil {
+			_ = copyFile(oldDBPath, newDBPath) // ignore error
+			return
+		}
+	}
 }

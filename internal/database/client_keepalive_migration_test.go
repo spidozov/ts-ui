@@ -1,7 +1,6 @@
 package database
 
 import (
-	"database/sql"
 	"encoding/json"
 	"path/filepath"
 	"strings"
@@ -22,7 +21,7 @@ func (legacyKeepAliveClient) TableName() string { return "clients" }
 func TestClientKeepAliveSQLiteMigrationPreservesLegacyScalarsAndAddsRanges(t *testing.T) {
 	dbDir := t.TempDir()
 	dbPath := filepath.Join(dbDir, "x-ui.db")
-	legacy, err := sql.Open("sqlite3", dbPath)
+	legacy, err := openSQLiteDB(dbPath)
 	if err != nil {
 		t.Fatal(err)
 	}

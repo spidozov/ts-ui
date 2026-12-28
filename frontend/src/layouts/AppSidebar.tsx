@@ -96,7 +96,8 @@ function VersionBadge({ version, collapsed }: { version: string; collapsed?: boo
       aria-label={`GitHub ${label}`}
       title={label}
     >
-      <GithubOutlined aria-hidden />
+      <span className="version-status-dot" aria-hidden="true" />
+      <GithubOutlined aria-hidden className="version-icon" />
       {!collapsed && <span className="sider-version-text">{label}</span>}
     </a>
   );
@@ -413,7 +414,18 @@ export default function AppSidebar({ confirmLeave }: AppSidebarProps = {}) {
       >
         <div className="sider-brand">
           <div className="brand-block">
-            <span className="brand-text">{railCollapsed ? '3X' : '3X-UI'}</span>
+            <div className="brand-badge-icon">
+              <SafetyOutlined aria-hidden />
+            </div>
+            <span className="brand-text">
+              {railCollapsed ? (
+                'TS'
+              ) : (
+                <>
+                  TOPSECRET <span className="brand-ui-badge">UI</span>
+                </>
+              )}
+            </span>
           </div>
           {!railCollapsed && (
             <div className="brand-actions">
@@ -507,7 +519,12 @@ export default function AppSidebar({ confirmLeave }: AppSidebarProps = {}) {
       >
         <div className="drawer-header">
           <div className="brand-block">
-            <span className="drawer-brand">3X-UI</span>
+            <div className="brand-badge-icon">
+              <SafetyOutlined aria-hidden />
+            </div>
+            <span className="drawer-brand">
+              TOPSECRET <span className="brand-ui-badge">UI</span>
+            </span>
           </div>
           <div className="drawer-header-actions">
             <DocsButton ariaLabel={t('menu.docs') || 'Documentation'} />

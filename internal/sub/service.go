@@ -22,6 +22,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v3/internal/database"
 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
 	"github.com/mhsanaei/3x-ui/v3/internal/logger"
+	"github.com/mhsanaei/3x-ui/v3/internal/topsecret"
 	"github.com/mhsanaei/3x-ui/v3/internal/tuic"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
 	"github.com/mhsanaei/3x-ui/v3/internal/util/maskcompat"
@@ -787,6 +788,14 @@ func (s *SubService) inboundLinks(inbound *model.Inbound) []string {
 	if hostsClosed {
 		return nil
 	}
+	if len(clients) == 0 && inbound.Protocol == model.TopSecret {
+		if len(hostEps) > 0 {
+			if link := s.linkFromHosts(inbound, model.Client{}, hostEps); link != "" {
+				return splitLinkLines(link)
+			}
+		}
+		return splitLinkLines(s.GetLink(inbound, ""))
+	}
 	var out []string
 	seen := make(map[string]struct{}, len(clients))
 	for _, client := range clients {
@@ -931,7 +940,7 @@ func (s *SubService) loadInboundsBySubId(subId string) ([]*model.Inbound, error)
 		JOIN client_inbounds ON client_inbounds.inbound_id = inbounds.id
 		JOIN clients ON clients.id = client_inbounds.client_id
 		WHERE
-			inbounds.protocol in ('vmess','vless','trojan','shadowsocks','hysteria','wireguard','amneziawg','mtproto','tuic','masque')
+			inbounds.protocol in ('vmess','vless','trojan','shadowsocks','hysteria','wireguard','amneziawg','mtproto','tuic','masque','topsecret')
 			AND clients.sub_id = ? AND inbounds.enable = ?
 	)`, subId, true).Order("sub_sort_index ASC").Order("id ASC")
 	if cached {
@@ -1112,8 +1121,57 @@ func (s *SubService) GetLink(inbound *model.Inbound, email string) string {
 		return s.genTuicLink(inbound, email)
 	case "masque":
 		return s.genMasqueLink(inbound, email)
+	case "topsecret":
+		return s.genTopSecretLink(inbound, email)
 	}
 	return ""
+}
+
+func (s *SubService) genTopSecretLink(inbound *model.Inbound, email string) string {
+	if inbound == nil || inbound.Protocol != model.TopSecret {
+		return ""
+	}
+	stream := unmarshalStreamSettings(inbound.StreamSettings)
+	if externalProxies, _ := stream["externalProxy"].([]any); len(externalProxies) > 0 {
+		var links []string
+		for _, rawEP := range externalProxies {
+			ep, ok := rawEP.(map[string]any)
+			if !ok {
+				continue
+			}
+			dest, _ := ep["dest"].(string)
+			if dest == "" {
+				continue
+			}
+			epInbound := *inbound
+			var port int
+			if portF, okPort := ep["port"].(float64); okPort && portF > 0 {
+				port = int(portF)
+			}
+			epInbound.Remark = s.endpointRemark(inbound, email, ep, "")
+			if uri, err := topsecret.GenerateShareURIAt(&epInbound, dest, port); err == nil {
+				links = append(links, uri)
+			}
+		}
+		if len(links) > 0 {
+			return strings.Join(links, "\n")
+		}
+	}
+	host := s.resolveInboundAddress(inbound)
+	if host == "" {
+		return ""
+	}
+	clone := *inbound
+	if email != "" || s.remarkTemplate != "" {
+		if r := s.genRemark(inbound, email, "", ""); r != "" {
+			clone.Remark = r
+		}
+	}
+	uri, err := topsecret.GenerateShareURI(&clone, host)
+	if err != nil {
+		return ""
+	}
+	return uri
 }
 
 func (s *SubService) genTuicLink(inbound *model.Inbound, email string) string {

@@ -13,6 +13,7 @@ import { InfinityIcon } from '@/components/ui';
 import { useDatepicker } from '@/hooks/useDatepicker';
 import type { NodeRecord } from '@/api/queries/useNodesQuery';
 import { coerceInboundJsonField } from '@/models/dbinbound';
+import { Protocols } from '@/schemas/primitives';
 
 import { RowActionsCell } from './RowActions';
 import type { InboundSortState } from './sortState';
@@ -363,11 +364,21 @@ export function useInboundColumns({
         sorter: (a, b) => compareText(a.protocol, b.protocol),
         render: (_, record) => {
           const tags: ReactElement[] = [
-            <Tag key="p" color="purple">
+            <Tag
+              key="p"
+              color="purple"
+              className={record.protocol === Protocols.TOPSECRET ? 'tag-topsecret' : undefined}
+            >
               {record.protocol}
             </Tag>,
           ];
-          if (record.isWireguard || record.isAmneziawg || record.isHysteria || record.isTuic) {
+          if (record.protocol === Protocols.TOPSECRET) {
+            tags.push(
+              <Tag key="n" color="green">
+                RTP
+              </Tag>,
+            );
+          } else if (record.isWireguard || record.isAmneziawg || record.isHysteria || record.isTuic) {
             tags.push(
               <Tag key="n" color="green">
                 UDP

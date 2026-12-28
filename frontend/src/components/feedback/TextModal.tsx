@@ -95,7 +95,7 @@ export default function TextModal({
             readOnly
             autoSize={{ minRows: 10, maxRows: 20 }}
             style={{
-              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              fontFamily: "'JetBrains Mono', monospace",
               fontSize: 12,
               overflowY: 'auto',
             }}

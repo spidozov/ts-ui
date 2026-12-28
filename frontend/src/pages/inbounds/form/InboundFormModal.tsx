@@ -84,6 +84,7 @@ import {
   MixedFields,
   MtprotoFields,
   ShadowsocksFields,
+  TopSecretFields,
   TuicFields,
   TunFields,
   TunnelFields,
@@ -931,6 +932,7 @@ export default function InboundFormModal({
       {protocol === Protocols.MIXED && <MixedFields mixedUdpOn={mixedUdpOn} />}
 
       {protocol === Protocols.MTPROTO && <MtprotoFields />}
+      {protocol === Protocols.TOPSECRET && <TopSecretFields />}
 
       {protocol === Protocols.SHADOWSOCKS && <ShadowsocksFields isSSWith2022={isSSWith2022} />}
 
@@ -1324,6 +1326,7 @@ export default function InboundFormModal({
                     Protocols.AMNEZIAWG,
                     Protocols.TUIC,
                     Protocols.MASQUE,
+                    Protocols.TOPSECRET,
                   ] as string[]
                 ).includes(protocol) ||
                 isFallbackHost ||

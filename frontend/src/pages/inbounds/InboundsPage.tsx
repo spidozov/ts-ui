@@ -842,7 +842,7 @@ export default function InboundsPage({ summaryMode = false }: { summaryMode?: bo
                     ) : null,
                   )}
                   <Col span={24}>
-                    <Card size="small" hoverable className="summary-card">
+                    <Card size="small" hoverable className="summary-card ios-glass-card">
                       <Row gutter={[16, 12]}>
                         <Col xs={12} sm={12} md={8}>
                           <Statistic

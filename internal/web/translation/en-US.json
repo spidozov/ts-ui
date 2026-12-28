@@ -165,7 +165,7 @@
       "xrayUpdates": "Xray Updates",
       "xraySwitchClickDesk": "Choose carefully, as older versions may not be compatible with current configurations.",
       "updatePanel": "Update Panel",
-      "panelUpdateDesc": "This will update 3X-UI itself to the latest release and restart the panel service.",
+      "panelUpdateDesc": "This will update TS-UI itself to the latest release and restart the panel service.",
       "currentPanelVersion": "Current panel version",
       "latestPanelVersion": "Latest panel version",
       "panelUpToDate": "Panel is up to date",
@@ -230,7 +230,7 @@
       "xraySwitchVersionDialogDesc": "This will change the Xray version to #version#.",
       "xraySwitchVersionPopover": "Xray updated successfully",
       "panelUpdateDialog": "Do you really want to update the panel?",
-      "panelUpdateDialogDesc": "This will update 3X-UI to #version# and restart the panel service.",
+      "panelUpdateDialogDesc": "This will update TS-UI to #version# and restart the panel service.",
       "panelUpdateStartedPopover": "Panel update started",
       "panelUpdateFailedTitle": "Panel update failed",
       "panelUpdateFailedDesc": "The update did not finish successfully. Check the server logs, or run 'x-ui update' from the command line.",
@@ -1716,7 +1716,7 @@
       "subAnnounce": "Announce",
       "subAnnounceDesc": "The announcement text displayed in the VPN client. Supports client identity tokens: {{EMAIL}}, {{ID}}, {{SHORT_ID}}, {{SUB_ID}}, {{TELEGRAM_ID}}.",
       "subThemeDir": "Sub Theme Directory",
-      "subThemeDirDesc": "Absolute path to a folder containing a custom index.html/sub.html subscription page template (e.g. /etc/3x-ui/sub_templates/my-theme/). Leave empty to use the default page.",
+      "subThemeDirDesc": "Absolute path to a folder containing a custom index.html/sub.html subscription page template (e.g. /etc/ts-ui/sub_templates/my-theme/). Leave empty to use the default page.",
       "subThemeDirDocs": "Template guide ↗",
       "subEnableRouting": "Enable routing",
       "happLinkEnable": "Encrypted subscription links",
@@ -2798,6 +2798,23 @@
         "sniHint": "TLS server name in the client profile.",
         "sniRequired": "Enter a domain to auto-fill certificate paths."
       },
+      "topsecret": {
+        "secretKey": "Secret Key",
+        "generateSecretKey": "Generate a secret key",
+        "generateShortId": "Generate a Short ID",
+        "jsonConfig": "TopSecret client configuration (JSON)",
+        "direct": "0 (direct)",
+        "obfuscationProfile": "Obfuscation Profile",
+        "serverPort": "UDP Server Port",
+        "socksPort": "Upstream SOCKS5 Port",
+        "socksPortHint": "0 sends outbound traffic directly from TSP; a nonzero port routes it through local SOCKS5.",
+        "shortId": "Reality Short ID",
+        "realityDest": "Reality Fallback STUN Dest",
+        "bypassRU": "Bypass Russian IPs",
+        "ruWhitelist": "RU Whitelist Profiles",
+        "globalProfiles": "Global Profiles",
+        "copyShareUri": "Copy ts:// URI"
+      },
       "tun": {
         "userLevel": "User Level"
       },
@@ -2904,12 +2921,12 @@
     },
     "sponsors": {
       "title": "Sponsors",
-      "intro": "Companies that support 3X-UI development. Sponsored links open in a new tab.",
+      "intro": "Companies that support TS-UI development. Sponsored links open in a new tab.",
       "become": "Become a sponsor",
       "tag": "Sponsor",
       "visit": "Visit",
       "yourBrand": "Your brand here",
-      "yourBrandText": "Put your company in front of thousands of server admins who open 3X-UI every day."
+      "yourBrandText": "Put your company in front of thousands of server admins who open TS-UI every day."
     }
   },
   "tgbot": {
@@ -2953,7 +2970,7 @@
       "report": "🕰 Scheduled Reports: {{ .RunTime }}\r\n",
       "datetime": "⏰ Date&Time: {{ .DateTime }}\r\n",
       "hostname": "💻 Host: {{ .Hostname }}\r\n",
-      "version": "🚀 3X-UI Version: {{ .Version }}\r\n",
+      "version": "🚀 TS-UI Version: {{ .Version }}\r\n",
       "xrayVersion": "📡 Xray Version: {{ .XrayVersion }}\r\n",
       "ipv6": "🌐 IPv6: {{ .IPv6 }}\r\n",
       "ipv4": "🌐 IPv4: {{ .IPv4 }}\r\n",
