@@ -3756,6 +3756,16 @@ func openDB(dbPath string, initialize bool, lease *MaintenanceLease, finish func
 	if err := CloseDB(); err != nil {
 		log.Printf("close the replaced database pool: %v", err)
 	}
+	previousDB := db
+	published := false
+	defer func() {
+		if !published && db != nil && db != previousDB {
+			if err := CloseDB(); err != nil {
+				log.Printf("close the unpublished database pool: %v", err)
+			}
+			db = previousDB
+		}
+	}()
 
 	var err error
 	switch config.GetDBKind() {
@@ -3830,6 +3840,7 @@ func openDB(dbPath string, initialize bool, lease *MaintenanceLease, finish func
 	}
 	if !initialize {
 		publishedDB.Store(db)
+		published = true
 		connectionGeneration.Add(1)
 		return nil
 	}
@@ -3876,6 +3887,7 @@ func openDB(dbPath string, initialize bool, lease *MaintenanceLease, finish func
 		return err
 	}
 	publishedDB.Store(db)
+	published = true
 	connectionGeneration.Add(1)
 	return finishErr
 }
