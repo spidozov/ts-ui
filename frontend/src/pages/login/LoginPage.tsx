@@ -30,6 +30,7 @@ import { setMessageInstance } from '@/utils/messageBus';
 import SponsorSlot from '@/components/sponsor/SponsorSlot';
 import { pauseAnimationsUntilLeave, themeModeKey, useTheme } from '@/hooks/useTheme';
 import { LoginFormSchema, TwoFactorCodeSchema, type LoginFormValues } from '@/schemas/login';
+import { ClosedAIMark } from '@/components/ui/ClosedAIMark';
 import './LoginPage.css';
 
 type LoginForm = LoginFormValues;
@@ -58,7 +59,7 @@ export default function LoginPage() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const msg = await HttpUtil.post('/getTwoFactorEnable');
+      const msg = await HttpUtil.post('/getTwoFactorEnable', undefined, { silent: true });
       if (cancelled) return;
       if (msg.success) setTwoFactorEnable(!!msg.obj);
       setFetched(true);
@@ -181,13 +182,10 @@ export default function LoginPage() {
               <div className="login-card">
                 <div className="brand">
                   <div className="brand-logo-shield" aria-hidden="true">
-                    <span className="shield-symbol">⚡</span>
+                    <ClosedAIMark size={26} />
                   </div>
-                  <h1 className="brand-title">TOPSECRET</h1>
-                  <div className="brand-badge">
-                    <span className="badge-pulse" aria-hidden="true" />
-                    <span className="badge-text">TS-UI CONTROL PANEL</span>
-                  </div>
+                  <h1 className="brand-title ca-display">TOPSECRET</h1>
+                  <span className="badge-text" style={{ opacity: 0.55, fontSize: 11, letterSpacing: '0.16em' }}>TS-UI</span>
                 </div>
                 <h2 className="welcome">
                   <b>{t('pages.login.title')}</b>
@@ -259,6 +257,10 @@ export default function LoginPage() {
                   </Form>
                 </FormProvider>
                 <SponsorSlot slot="login" variant="compact" className="login-sponsor" />
+                <div className="ca-project-credit" style={{ marginTop: 20, justifyContent: 'center', width: '100%' }}>
+                  <ClosedAIMark size={17} style={{ color: '#e8b86a', transform: 'translateY(-1px)' }} />
+                  <span><b>ClosedAI</b></span>
+                </div>
               </div>
             )}
           </div>

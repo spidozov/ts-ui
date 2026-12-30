@@ -107,10 +107,10 @@ applyDom(initialDark, initialUltra && initialDark);
 
 const DARK_TOKENS = {
   fontFamily:
-    "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', sans-serif",
-  colorPrimary: '#0a84ff',
-  colorBgBase: '#000000',
-  colorBgLayout: '#000000',
+    "'Onest', -apple-system, BlinkMacSystemFont, sans-serif",
+  colorPrimary: '#d48f3a',
+  colorBgBase: '#090909',
+  colorBgLayout: '#090909',
   colorBgContainer: 'rgba(28, 28, 30, 0.75)',
   colorBgElevated: 'rgba(36, 36, 38, 0.90)',
   colorText: '#f5f5f7',
@@ -122,10 +122,10 @@ const DARK_TOKENS = {
 };
 const ULTRA_DARK_TOKENS = {
   fontFamily:
-    "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', sans-serif",
-  colorPrimary: '#0a84ff',
-  colorBgBase: '#000000',
-  colorBgLayout: '#000000',
+    "'Onest', -apple-system, BlinkMacSystemFont, sans-serif",
+  colorPrimary: '#d48f3a',
+  colorBgBase: '#090909',
+  colorBgLayout: '#090909',
   colorBgContainer: 'rgba(20, 20, 22, 0.85)',
   colorBgElevated: 'rgba(28, 28, 30, 0.95)',
   colorText: '#f5f5f7',
@@ -136,19 +136,19 @@ const ULTRA_DARK_TOKENS = {
   borderRadius: 14,
 };
 const DARK_LAYOUT_TOKENS = {
-  bodyBg: '#000000',
-  headerBg: '#000000',
+  bodyBg: '#090909',
+  headerBg: '#090909',
   headerColor: '#f5f5f7',
-  footerBg: '#000000',
-  siderBg: '#000000',
+  footerBg: '#090909',
+  siderBg: '#090909',
   triggerBg: 'rgba(28, 28, 30, 0.85)',
   triggerColor: '#ffffff',
 };
 const ULTRA_DARK_LAYOUT_TOKENS = {
-  bodyBg: '#000000',
+  bodyBg: '#090909',
   headerBg: '#050508',
   headerColor: '#ffffff',
-  footerBg: '#000000',
+  footerBg: '#090909',
   siderBg: '#050508',
   triggerBg: '#0d0e14',
   triggerColor: '#ffffff',
@@ -160,7 +160,7 @@ const DARK_MENU_TOKENS = {
 };
 const ULTRA_DARK_MENU_TOKENS = {
   darkItemBg: '#050508',
-  darkSubMenuItemBg: '#000000',
+  darkSubMenuItemBg: '#090909',
   darkPopupBg: '#0d0e14',
 };
 const DARK_CARD_TOKENS = {

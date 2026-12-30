@@ -1,0 +1,148 @@
+/* ClosedAI Liquid Graphite Glass v3.0 — Core Design Tokens for TS-UI */
+:root {
+  /* Strict neutral graphite (R >= G >= B, zero blue bias) */
+  --ca-bg: #090909;
+  --ca-bg-elev: #10100f;
+  --ca-surface-1: #141413;
+  --ca-surface-2: #1c1c1a;
+  --ca-surface-3: #262624;
+  --ca-code-bg: #0e0e0d;
+
+  /* Text */
+  --ca-tx: #f2f1ee;
+  --ca-tx-2: #c9c7c1;
+  --ca-muted: #8f8d87;
+  --ca-dim: #6d6b66;
+
+  /* ClosedAI Amber Accents */
+  --ca-amber: #d48f3a;
+  --ca-amber-hi: #e8b86a;
+  --ca-amber-soft: rgba(212, 143, 58, 0.14);
+  --ca-amber-border: rgba(212, 143, 58, 0.34);
+
+  /* Semantic */
+  --ca-ok: #68b07b;
+  --ca-warn: #c99e63;
+  --ca-danger: #c96f63;
+
+  /* True Liquid Glass (low frost + dual specular rim) */
+  --ca-bd: rgba(255, 255, 255, 0.09);
+  --ca-bd-hi: rgba(255, 255, 255, 0.22);
+  --ca-spec-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.42),
+    inset -1px 0 0 rgba(255, 255, 255, 0.04);
+  --ca-blur: blur(8px) saturate(135%);
+
+  /* Typography */
+  --font-text: 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'ClosedAI', 'ClosedAI Text', 'Onest', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+  --font-apple: var(--font-text);
+  --font-sans: var(--font-text);
+
+  /* Motion */
+  --ca-ease-spring: linear(0, 0.06 2%, 0.23 4.5%, 0.5 7.5%, 0.73 10.5%, 0.9 13.5%, 1.02 17%, 1.08 20.5%, 1.09 23.5%, 1.07 27%, 1.03 31.5%, 1 37%, 0.99 43%, 0.995 53%, 1);
+  --ca-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ca-ease-slit: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+html,
+body {
+  font-family: var(--font-text) !important;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.ant-statistic-content,
+.ant-table-cell,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ca-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+.ca-project-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ca-muted);
+  letter-spacing: 0.01em;
+}
+
+.ca-project-credit b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--ca-amber-hi);
+  letter-spacing: -0.01em;
+}
+
+/* 4 Mandatory Liquid Glass Accessibility Fallbacks */
+@media (prefers-reduced-transparency: reduce) {
+  .ios-glass-card,
+  .table-container-card,
+  .summary-card,
+  .login-card,
+  .toolbar-btn,
+  .ant-card,
+  .ant-dropdown .ant-dropdown-menu,
+  .ant-select-dropdown {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--ca-surface-1) !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .ios-glass-card,
+  .table-container-card,
+  .summary-card,
+  .login-card,
+  .ant-card {
+    border-color: rgba(255, 255, 255, 0.36) !important;
+    box-shadow: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .ios-glass-card,
+  .table-container-card,
+  .summary-card,
+  .login-card,
+  .ant-card,
+  .toolbar-btn {
+    border: 1px solid CanvasText !important;
+    background: Canvas !important;
+    color: CanvasText !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

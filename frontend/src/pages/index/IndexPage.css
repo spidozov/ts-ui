@@ -549,9 +549,9 @@
 }
 
 .index-page.is-dark .ov-tile {
-  background: rgba(18, 22, 36, 0.72);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(20, 20, 19, 0.72);
+  backdrop-filter: blur(8px) saturate(135%);
+  -webkit-backdrop-filter: blur(8px) saturate(135%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
@@ -559,8 +559,8 @@
 }
 
 .index-page.is-dark .ov-tile:hover {
-  border-color: rgba(168, 85, 247, 0.35);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 18px rgba(168, 85, 247, 0.16);
+  border-color: rgba(212, 143, 58, 0.35);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 18px rgba(212, 143, 58, 0.16);
 }
 
 .index-page.is-dark .ov-state[data-state='running'] .ov-state-dot {
@@ -568,11 +568,11 @@
 }
 
 .index-page.is-dark .ip-toggle-icon {
-  color: #a855f7;
+  color: #d48f3a;
   transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .index-page.is-dark .ip-toggle-icon:hover {
-  color: #06b6d4;
+  color: #e8b86a;
   transform: scale(1.15);
 }
