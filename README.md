@@ -10,7 +10,7 @@ Experimental 3x‑ui fork with panel support for TS inbounds. The panel manages 
 <a href="README.ts-ui.md#using-the-panel"><img src="assets/docs/closedai-en-1.png" height="54" alt="Panel settings"></a>
 <a href="README.ts-ui.md#failure-checklist"><img src="assets/docs/closedai-en-2.png" height="54" alt="Process state"></a>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="25" alt="ClosedAI"></picture> · [Новости проекта](https://t.me/closedai_news) · [ИИ-бот](https://t.me/closed_aibot)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="25" alt="ClosedAI"></picture> · [Project news](https://t.me/closedai_news) · [AI bot](https://t.me/closed_aibot)
 
 | Start here | Purpose |
 | --- | --- |

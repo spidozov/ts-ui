@@ -49,6 +49,10 @@ Some [TS‑UI releases](https://github.com/spidozov/ts-ui/releases) include bina
 
 ## Failure checklist
 
+Saving a record, starting a child and listening on UDP are separate milestones. Check which local record the manager selected; then find `Core server process started` in the panel log. This line does not mean the process stayed alive. On Windows, inspect `Get-NetUDPEndpoint -LocalPort 44333`, substituting the actual port. A local listener does not establish remote reachability.
+
+Counters are written approximately every three seconds and at shutdown. When they stop changing, check `Failed to sync inbound traffic` and `Failed to sync client traffic` in the panel log. Compare inbound and per-client counters separately: they come from different reports.
+
 | Symptom | Check | Next action |
 | --- | --- | --- |
 | Go reports missing embedded `dist` | Was the frontend built first? | Run `npm --prefix frontend run build`, then rebuild Go. |
