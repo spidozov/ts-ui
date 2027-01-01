@@ -36,6 +36,14 @@ The visual shell is separate from TS persistence. The [theme hook](../frontend/s
 
 ## Troubleshooting by boundary
 
+### Saved, started, listening
+
+1. **Saved:** the record exists in the panel database. The restart hook can log a warning without rolling back that save.
+2. **Started:** `Core server process started` means the process manager completed `cmd.Start()`. The child may already have exited by the time you read the log. Look for `[TopSecret-stdout]`, `[TopSecret-stderr]` and restart errors.
+3. **Listening:** check the effective port on the panel host. On Windows use `Get-NetUDPEndpoint -LocalPort 44333`; on Linux use `ss -lunp 'sport = :44333'`. Substitute the configured port. This does not prove that any remote client can reach it.
+
+The process manager writes traffic deltas roughly every three seconds and at shutdown. Inbound totals and per-client counters come from different reports. If counters do not move, inspect `Failed to sync inbound traffic` and `Failed to sync client traffic` before assuming the process received no traffic. A database write failure does not requeue those deltas in the current implementation.
+
 * **Save or validation error:** compare the form schema with the Go parser; check the panel response and avoid copying secrets into reports.
 * **Saved but not running:** check whether a lower-ID enabled local record was selected, then inspect child startup errors and the panel process's binary directory. The manager looks for `ts_server` before `tsp` (with `.exe` candidates on Windows).
 * **Running but no client connection:** compare the effective listener port with the advertised endpoint and check the UDP listener and firewall. A process-start log alone does not confirm network reachability.

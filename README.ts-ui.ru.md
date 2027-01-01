@@ -1,9 +1,18 @@
+<!-- closedai-family -->
+<div align="center">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="34" alt="ClosedAI"></picture>
+
 # TS‑UI · Руководство на русском
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-title-dark.png"><img src="assets/docs/closedai-title-light.png" width="142" alt="TS-UI"></picture>
+
+</div>
 
 **Русский** | [English](./README.ts-ui.md) · [Главная](./README.md)
 
-<a href="docs/ts-ui-architecture.md"><img src="assets/docs/ru-architecture.png" height="46" alt="Архитектура (English)"></a>
-<a href="#диагностика"><img src="assets/docs/ru-diagnostics.png" height="46" alt="Диагностика"></a>
+<a href="#работа-с-панелью"><img src="assets/docs/closedai-ru-1.png" height="54" alt="Настройки панели"></a>
+<a href="#диагностика"><img src="assets/docs/closedai-ru-2.png" height="54" alt="Состояние процесса"></a>
 
 В форке [3x‑ui v3.13.0](https://github.com/MHSanaei/3x-ui/releases/tag/v3.13.0) панель TS‑UI добавляет форму входящих подключений TS, хранение настроек, управление процессом и экспорт для клиента. Исполняемый файл поставляется отдельно в проекте [TopSecret Proxy](https://github.com/spidozov/topsecret-protocol). Используйте только системы и сети, которыми вы управляете или имеете разрешение пользоваться.
 
@@ -40,6 +49,10 @@ TSP работает дочерним процессом панели; Xray от
 
 ## Диагностика
 
+Сохранение, запуск процесса и UDP-прослушивание проверяются отдельно. После сохранения панели проверьте, что выбрана нужная локальная запись, затем найдите `Core server process started` в журнале. Эта строка не означает, что процесс остался запущен. На Windows проверьте локальный порт через `Get-NetUDPEndpoint -LocalPort 44333`, подставив фактическое значение. Наличие порта ещё не означает доступность снаружи.
+
+Счётчики пишутся примерно раз в три секунды и при завершении процесса. Если они не обновляются, ищите `Failed to sync inbound traffic` и `Failed to sync client traffic` в журнале панели. Отдельно сравните счётчик входящего подключения и счётчик клиента: они поступают из разных отчётов.
+
 | Симптом | Что проверить | Действие |
 | --- | --- | --- |
 | Go не находит встроенный `dist` | Собран ли интерфейс? | Выполните `npm --prefix frontend run build`, затем повторите сборку Go. |
@@ -51,3 +64,13 @@ TSP работает дочерним процессом панели; Xray от
 ## Лицензии
 
 TS‑UI сохраняет [GNU GPL v3](./LICENSE) upstream. Отдельный проект TSP распространяется под GNU AGPL v3; условия смотрите в его репозитории. Благодарности upstream сохранены в [README](./README.md#acknowledgment).
+
+---
+
+<div align="center">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="25" alt="ClosedAI"></picture>
+
+<strong>ClosedAI</strong> · <a href="https://t.me/closedai_news">Новости проекта</a> · <a href="https://t.me/closed_aibot">ИИ-бот</a>
+
+</div>

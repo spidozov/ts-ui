@@ -1,11 +1,16 @@
 # TS‑UI · ClosedAI
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="34" alt="ClosedAI"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-title-dark.png"><img src="assets/docs/closedai-title-light.png" width="160" alt="TS-UI"></picture>
+
 Experimental 3x‑ui fork with panel support for TS inbounds. The panel manages configuration and a separate TopSecret Proxy (TSP) process; it does not implement the TS transport itself.
 
 [Русский](./README.ts-ui.ru.md) | [English](./README.ts-ui.md) · [Releases](https://github.com/spidozov/ts-ui/releases)
 
-<a href="docs/ts-ui-architecture.md"><img src="assets/docs/en-architecture.png" height="46" alt="Architecture"></a>
-<a href="README.ts-ui.md#failure-checklist"><img src="assets/docs/en-diagnostics.png" height="46" alt="Diagnostics"></a>
+<a href="README.ts-ui.md#using-the-panel"><img src="assets/docs/closedai-en-1.png" height="54" alt="Panel settings"></a>
+<a href="README.ts-ui.md#failure-checklist"><img src="assets/docs/closedai-en-2.png" height="54" alt="Process state"></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="25" alt="ClosedAI"></picture> · [Новости проекта](https://t.me/closedai_news) · [ИИ-бот](https://t.me/closed_aibot)
 
 | Start here | Purpose |
 | --- | --- |

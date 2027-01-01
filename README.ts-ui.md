@@ -1,9 +1,18 @@
+<!-- closedai-family -->
+<div align="center">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="34" alt="ClosedAI"></picture>
+
 # TS‑UI · English guide
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-title-dark.png"><img src="assets/docs/closedai-title-light.png" width="142" alt="TS-UI"></picture>
+
+</div>
 
 [Русский](./README.ts-ui.ru.md) | **English** · [Project home](./README.md)
 
-<a href="docs/ts-ui-architecture.md"><img src="assets/docs/en-architecture.png" height="46" alt="Architecture"></a>
-<a href="#failure-checklist"><img src="assets/docs/en-diagnostics.png" height="46" alt="Diagnostics"></a>
+<a href="#using-the-panel"><img src="assets/docs/closedai-en-1.png" height="54" alt="Panel settings"></a>
+<a href="#failure-checklist"><img src="assets/docs/closedai-en-2.png" height="54" alt="Process state"></a>
 
 TS‑UI is an experimental fork of [3x‑ui v3.13.0](https://github.com/MHSanaei/3x-ui/releases/tag/v3.13.0). It adds a TS inbound form, persistence, process management and client exports. [TopSecret Proxy (TSP)](https://github.com/spidozov/topsecret-protocol) is a separate project and supplies the TS executable. Use only on systems and networks you administer or have permission to operate.
 
@@ -51,3 +60,13 @@ Some [TS‑UI releases](https://github.com/spidozov/ts-ui/releases) include bina
 ## Licensing
 
 TS‑UI retains the upstream [GNU GPL v3 license](./LICENSE). The separate TSP project is licensed under GNU AGPL v3; consult its repository for its terms. Upstream acknowledgments remain in the [upstream README section](./README.md#acknowledgment).
+
+---
+
+<div align="center">
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/docs/closedai-white.png"><img src="assets/docs/closedai-black.png" width="25" alt="ClosedAI"></picture>
+
+<strong>ClosedAI</strong> · <a href="https://t.me/closedai_news">Project news</a> · <a href="https://t.me/closed_aibot">AI bot</a>
+
+</div>
