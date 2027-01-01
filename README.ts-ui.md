@@ -30,7 +30,7 @@ The panel runs TSP as a child process; Xray remains a separate runtime for its o
 
 ### Updates and upstream tooling
 
-TS‑UI updates are distributed as source releases; the upstream web updater is disabled to prevent replacing the fork with an upstream build. Back up your database and configuration before rebuilding or replacing components. The upstream [deployment examples](./deploy/README.md) and [localized documentation](./README.ru_RU.md) describe upstream 3x‑ui and are not a TS‑UI deployment guarantee. Verify artifacts and paths before adapting them.
+Some [TS‑UI releases](https://github.com/spidozov/ts-ui/releases) include binaries; others only provide source. Do not substitute the upstream updater or installer for a TS‑UI update. Back up your database and configuration before replacing components. The upstream [deployment examples](./deploy/README.md) and [localized documentation](./README.ru_RU.md) describe 3x‑ui, not TS‑UI.
 
 ## Failure checklist
 
