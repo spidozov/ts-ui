@@ -7,6 +7,12 @@
 
 TS‑UI is an experimental fork of [3x‑ui v3.13.0](https://github.com/MHSanaei/3x-ui/releases/tag/v3.13.0). It adds a TS inbound form, persistence, process management and client exports. [TopSecret Proxy (TSP)](https://github.com/spidozov/topsecret-protocol) is a separate project and supplies the TS executable. Use only on systems and networks you administer or have permission to operate.
 
+## Using the panel
+
+The browser panel manages inbound records; it is not the TS transport itself. In the inbound editor, choose TopSecret and review the profile, shared secret, short ID, destination and optional local SOCKS port. The [form](./frontend/src/pages/inbounds/form/protocols/topsecret.tsx) and [schema](./frontend/src/schemas/protocols/inbound/topsecret.ts) show the available fields and defaults. Save the record, then check the selected local inbound and process logs before testing a client export.
+
+Theme selection is a browser preference, separate from inbound settings. The [theme hook](./frontend/src/hooks/useTheme.tsx) cycles through light, dark, ultra dark and system modes and stores the preference in local storage. System mode follows the OS appearance.
+
 ## Build from source
 
 Use Node.js 26+, npm 11+ and Go 1.27.5. From the repository root:

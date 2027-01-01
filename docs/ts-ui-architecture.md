@@ -26,6 +26,21 @@ The arrows show logical responsibilities, not automatic port forwarding. The bro
 
 The effective port uses a positive `serverPort` setting first, then the inbound port, then 44333. The optional `socksPort` supplies a loopback upstream to the child when positive; it is not the panel web port. The process manager reads traffic lines and periodically writes counters to the database. A successful save or visible UI does not establish that the child is listening.
 
+## Component and persistence boundaries
+
+The [form schema](../frontend/src/schemas/protocols/inbound/topsecret.ts) supplies UI defaults and bounds for port fields. The [Go settings parser](../internal/topsecret/config.go) independently reads the inbound settings JSON, normalizes profile names and supplies defaults for missing values. When changing a field, compare the JSON names and defaults on both sides rather than relying on browser validation alone.
+
+The [inbound service](../internal/web/service/inbound.go) invokes the TS service for relevant local inbound changes. The [TS service](../internal/topsecret/service.go) selects enabled records with no node ID, ordered by ID; it stops the managed process when there are none. The [process manager](../internal/topsecret/process.go) owns the child and writes reported traffic deltas to database counters. The [inbound model](../internal/database/model/model.go) defines the protocol field. Client links are generated from settings, not from a live connection to the child.
+
+The visual shell is separate from TS persistence. The [theme hook](../frontend/src/hooks/useTheme.tsx) stores `theme-mode`, `dark-mode` and `isUltraDarkThemeEnabled` in browser local storage. The [design tokens](../frontend/src/styles/closedai-tokens.css) define graphite and amber styling and include reduced-motion, contrast, transparency and forced-color rules. The [brand mark](../frontend/src/components/ui/ClosedAIMark.tsx) is a reusable SVG component. These are UI concerns, not transport configuration.
+
+## Troubleshooting by boundary
+
+* **Save or validation error:** compare the form schema with the Go parser; check the panel response and avoid copying secrets into reports.
+* **Saved but not running:** check whether a lower-ID enabled local record was selected, then inspect child startup errors and the panel process's binary directory. The manager looks for `ts_server` before `tsp` (with `.exe` candidates on Windows).
+* **Running but no client connection:** compare the effective listener port with the advertised endpoint and check the UDP listener and firewall. A process-start log alone does not confirm network reachability.
+* **Wrong appearance after reload:** check the browser's local storage and system appearance when system mode is selected. Theme preferences are not stored in the inbound database.
+
 ## Deployment checkpoints
 
 1. **Build:** generate the frontend assets before compiling the Go panel.
