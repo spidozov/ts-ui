@@ -30,7 +30,7 @@ The frontend build generates `internal/web/dist` for Go embedding; build it befo
 1. Build the panel as above. Obtain or build TSP separately using its own project instructions; do not assume a panel source release contains its executable.
 2. Place `tsp` (or `tsp.exe` on Windows) and its required runtime dependencies in the binary directory. The older `ts_server` / `ts_server.exe` name is also recognized. Set `XUI_BIN_FOLDER` to that directory in the environment of the **panel process**; the default is `bin`.
 3. Start the panel in the intended environment. In the inbound editor, select TopSecret, review the listen address, server port and shared key, then enable the local inbound. Use a unique secret rather than the built-in default. Only one enabled local TS inbound runs: the lowest ID wins if several are enabled.
-4. Ensure the intended UDP listener is permitted by the host and network firewalls. The panel web listener is separate; protect its administrative access independently. Client exports contain the shared secret—handle them as credentials.
+4. Ensure the intended UDP listener is permitted by the host and network firewalls. The panel web listener is separate; protect its administrative access independently. Client exports contain the shared secret. Handle them as credentials.
 
 The panel runs TSP as a child process; Xray remains a separate runtime for its own inbounds. A running web UI does not prove that either transport is ready. See the [network panel map](./docs/ts-ui-architecture.md) for the data flow.
 
