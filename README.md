@@ -1,6 +1,25 @@
-[English](/README.md) | [فارسی](/README.fa_IR.md) | [العربية](/README.ar_EG.md) | [中文](/README.zh_CN.md) | [Español](/README.es_ES.md) | [Русский](/README.ru_RU.md) | [Türkçe](/README.tr_TR.md)
+# TS‑UI · ClosedAI
 
-> **TS‑UI:** [Документация на русском / English build instructions](./README.ts-ui.md) · [Релизы TS‑UI](https://github.com/spidozov/ts-ui/releases)
+Experimental 3x‑ui fork with panel support for TS inbounds. The panel manages configuration and a separate TopSecret Proxy (TSP) process; it does not implement the TS transport itself.
+
+[Русский](./README.ts-ui.ru.md) | [English](./README.ts-ui.md) · [Releases](https://github.com/spidozov/ts-ui/releases)
+
+<a href="docs/ts-ui-architecture.md"><img src="assets/docs/en-architecture.png" height="46" alt="Architecture"></a>
+<a href="README.ts-ui.md#failure-checklist"><img src="assets/docs/en-diagnostics.png" height="46" alt="Diagnostics"></a>
+
+| Start here | Purpose |
+| --- | --- |
+| [Build and deploy](./README.ts-ui.md#build-from-source) | Build the panel and supply the separate TSP executable |
+| [Network panel map](./docs/ts-ui-architecture.md) | Understand process, data and listener boundaries |
+| [Diagnose a failure](./README.ts-ui.md#failure-checklist) | Check the relevant layer before changing settings |
+
+> The material below describes upstream 3x‑ui, not a TS‑UI installation path. Its installer, images and update instructions target upstream. Localized READMEs are upstream documentation, not translations of the fork guide.
+
+---
+
+## Upstream 3x‑ui documentation
+
+[English](#upstream-3xui-documentation) | [فارسی](README.fa_IR.md) | [العربية](README.ar_EG.md) | [中文](README.zh_CN.md) | [Español](README.es_ES.md) | [Русский](README.ru_RU.md) | [Türkçe](README.tr_TR.md)
 
 <p align="center">
   <picture>
